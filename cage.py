@@ -39,6 +39,11 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 # that align him to Pound are asked of the text layer.
 TEXT_LAYER_PATH = os.path.join(_HERE, "reference", "by_text_layer.tsv")
 INFERRED_PATH = os.path.join(_HERE, "reference", "by_inference.tsv")
+
+# The whole Cantos, for questions the committed corpus cannot reach. Pages 153
+# onward are still in copyright, so they are not in this repository; this file
+# sits in the gitignored reference directory and is used for measurement only.
+FULL_POUND_PATH = os.path.join(_HERE, "reference", "cantos_full_djvu.txt")
 REFERENCE_PATH = os.path.join(_HERE, "reference",
                               "writing_through_the_cantos.tsv")
 
@@ -48,6 +53,16 @@ CANTO_I = [
     ("3-4", "and thEn with bronZe lance heads beaRing yet Arms"),
     ("3-4", "sheeP slain Of plUto stroNg praiseD"),
 ]
+
+
+def full_pound():
+    """Pound's whole text as a word list, or None if it has not been fetched."""
+    if not os.path.exists(FULL_POUND_PATH):
+        return None
+    with open(FULL_POUND_PATH, encoding="utf-8", errors="replace") as source:
+        joined = " ".join(source.read().split())
+    start = joined.lower().find("nd then went down to the ship")
+    return joined[max(0, start - 2):].split() if start > 0 else None
 
 
 def presentations(line):
