@@ -81,6 +81,11 @@ def full_pound():
 # Greek: the rho of ἄρχηγε presents R and the upsilon of θυγάτηρ presents U,
 # not the P and Y their capitals resemble. The nine spine letters all have a
 # Greek counterpart, so the mapping is total where it matters.
+#
+# Upsilon is u here rather than the y English usually gives it outside a
+# diphthong, because he presents U with it and the index this feeds is his.
+# It records the syllable he spent on a letter, so it should spell the word
+# the way he read it: θυγάτηρ spends "thu" on U, not "thy".
 _GREEK = {
     "\u03b1": "a", "\u03b2": "b", "\u03b3": "g", "\u03b4": "d", "\u03b5": "e",
     "\u03b6": "z", "\u03b7": "e", "\u03b8": "th", "\u03b9": "i", "\u03ba": "k",
