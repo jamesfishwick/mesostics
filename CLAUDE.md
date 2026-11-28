@@ -1,0 +1,42 @@
+# Working in this repository
+
+Notes that cost time to learn. Read them before touching the texts or the figures.
+
+## The three texts, and which question each one answers
+
+| path                                                        | what it is                                               | use it for                                                                                    |
+| ----------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `corpus/canto_i.txt`                                        | printed pages 3-5                                        | the generator's default source                                                                |
+| `corpus/cantos_pp3-152.txt`                                 | printed pages 3-152, Cantos I-XXX, hand-checked to 99.5% | anything aligning Cage to Pound; it is committed because those cantos are out of US copyright |
+| `reference/cantos_full_djvu.txt`                            | the whole Cantos, from a scan                            | spans past page 152; gitignored, measurement only, pages 153+ are still in copyright          |
+| `reference/by_text_layer.tsv`, `reference/by_inference.tsv` | Cage's own 222 lines                                     | his choices; gitignored, the 1982 book is in copyright                                        |
+
+**Pound's whole text is available.** `cage.full_pound()` returns 139,669 words. "Past where our corpus stops" is never a reason a measurement cannot be made; it is only a reason to reach for the full text and say which text supplied the answer. Prefer `cantos_pp3-152.txt` where the span lies inside it, because it is hand-checked, and fall back to the scan otherwise.
+
+The scan has its own word errors, so read what it gives before quoting it: it reads Pound's `in` as `m` on the page holding one of the three slips, which put the word Cage printed into a list of words he could have printed instead.
+
+## Cage did not use a scanner
+
+Every scan and text layer here is this project's reading of printed pages. He worked from the book by hand. Do not write a sentence that could be read as his using one.
+
+## The capitals are the spine, not a mystery
+
+He is spelling EZRA then POUND down the page, in order. When a reading loses a capital, the missing letter is determined by position and `cage.restore_capitals` puts it back where exactly one word in the gap can carry it. That is why one reading of his pages is enough and a second scan was dropped.
+
+## Placing one of his words back in Pound
+
+Never match a single word by spelling. `in` and `the` occur everywhere and the first match can be hundreds of words from where he was reading. Match the line's whole spine sequence as an ordered subsequence and take the shortest window, as `trace._window` does.
+
+## Figures in the prose are tested
+
+`test_documented_figures.py` recomputes every number quoted in `README.md` and `FINDINGS.md` and asserts the text still says it, per document. Change a measurement and the prose fails there. Generate a table cell from the measurement rather than typing the number.
+
+## Editing a markdown file here
+
+The global `pre-commit` hook runs a formatter over every staged `.md` and re-stages it, so tables come back re-padded. An edit script written against the unformatted text then matches nothing, changes nothing and reports nothing. Read the file first and `assert old in s` before `str.replace`. (Two edits no-op'd that way and a stale figure reached `main`.)
+
+The same hook commits a staged `.md` whole, lifting unstaged hunks into the commit. To split one across commits, put the intended content in the working tree before each commit.
+
+## Git
+
+Never bundle a gated command with anything else in one Bash call. A `commit-msg` rejection kills the whole command, so a chained merge, push and branch delete ran against a commit that had not been made.
