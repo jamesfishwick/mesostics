@@ -151,6 +151,24 @@ class TestCageFigures:
             "and the slips table drops it as scan damage"
         )
 
+    def test_the_markup_table(self):
+        """The verdict counts in the prose, against a live walk.
+
+        Nothing watched this table and it went stale: four of its seven rows
+        were wrong after two of his lines were read off the book.
+        """
+        import collections
+        import trace as cage_trace
+        rows, _ = cage_trace.walk(30)
+        counts = collections.Counter(verdict for *_, verdict, _ in rows)
+        for verdict in ("SPINE", "DECLINED", "SPENT", "BLOCKED", "PASSED",
+                        "PRINTED", "TIED"):
+            assert_claimed(f"| {counts[verdict]:,} |", f"{verdict} words",
+                           "FINDINGS.md")
+        forced = counts["BLOCKED"] + counts["SPENT"]
+        assert_claimed(f"{100 * forced / len(rows):.0f}%",
+                       "the share the rule forces", "FINDINGS.md")
+
     def test_agreement(self):
         import analysis
         compared, agreed, _ = analysis.agreement()

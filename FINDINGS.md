@@ -9,8 +9,8 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 | 1 | Read the source once, forward, never returning             | his page references climb 2 to 781 with one backward step | certain          |
 | 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                 | certain          |
 | 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R         | certain          |
-| 4 | Never present a letter with a syllable already spent on it | 1007 presentations, no reuse                              | certain          |
-| 5 | Between two spine letters, print no word carrying either   | 535 of 538 printed wing words                             | certain, 3 slips |
+| 4 | Never present a letter with a syllable already spent on it | 1011 presentations, no reuse                              | certain          |
+| 5 | Between two spine letters, print no word carrying either   | 537 of 540 printed wing words                             | certain, 3 slips |
 | 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                              | certain          |
 | 7 | Of the words that could present a letter, take one         | a draw made per letter                                    | **modelled**     |
 | 8 | Of the words you may print beside it, print some           | a draw made per span                                      | **modelled**     |
@@ -63,7 +63,7 @@ These rest on 50 decorated spans where rule 7 rests on 315 choices. Read them as
 
 ## Where he slipped
 
-Three times in the 538 words he printed between two marks, all against rule 5. `just trace` prints the table. Each is corroborated: the two readings of his pages, taken by different means and carrying different word errors, agree on every word and every mark of all three lines, differing only in reading `m's` as `m;s`.
+Three times in the 540 words he printed between two marks, all against rule 5. `just trace` prints the table. Each is corroborated: the two readings of his pages, taken by different means and carrying different word errors, agree on every word and every mark of all three lines, differing only in reading `m's` as `m;s`.
 
 The rule only forbids, so what it asked of him was to pass the word and print one of the others in that span, or none. There were others every time, and the last column is all of them: the words between those two marks carrying neither letter in play.
 
@@ -77,7 +77,7 @@ A slip is placed back in Pound by its line's whole spine sequence and not by the
 
 ## Two claims his text denies
 
-**A 45-character limit per wing.** The README takes it from two secondary sources and the generator applied it on every mode until this was measured. Against his own 490 non-empty wings:
+**A 45-character limit per wing.** The README takes it from two secondary sources and the generator applied it on every mode until this was measured. Against his own 491 non-empty wings:
 
 |               |                   |
 | ------------- | ----------------- |
@@ -95,12 +95,12 @@ It never binds. Reading it as a rule gets his practice backwards: what needs exp
 
 | verdict  | meaning                                                          | words |
 | -------- | ---------------------------------------------------------------- | ----- |
-| SPINE    | he marked it, and it presents a letter                           | 146   |
+| SPINE    | he marked it, and it presents a letter                           | 148   |
 | DECLINED | it could have presented the letter sought, and he walked past it | 379   |
 | SPENT    | it carries the letter sought, but that syllable was used         | 26    |
-| BLOCKED  | it carries one of the two letters in play                        | 4,015 |
-| PASSED   | the rule allowed it as a wing and he did not print it            | 6,612 |
-| PRINTED  | the rule allowed it as a wing and he printed it                  | 28    |
+| BLOCKED  | it carries one of the two letters in play                        | 4,049 |
+| PASSED   | the rule allowed it as a wing and he did not print it            | 6,575 |
+| PRINTED  | the rule allowed it as a wing and he printed it                  | 29    |
 | TIED     | the span holds several spelt alike, one of which he printed      | 79    |
 
 Every decision he made is recoverable. The rule forces 36% of the words by forbidding them or having spent their syllable; alignment places the rest, since the words he printed appear in source order and embed into the span's allowed words as a subsequence. TIED is open provenance rather than an open decision: where his wing holds one `with` and the span holds ten, both counts come from his text and the two readings give the same line.
@@ -115,15 +115,15 @@ DECLINED is the column that matters. His stated rules forbade none of those 379 
 
 ## The texts
 
-`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **315** of his 1007 spine choices, and of those this implementation would pick his word **168 (53%)** of the time, measured with the cursor anchored to his position at each step.
+`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **315** of his 1011 spine choices, and of those this implementation would pick his word **168 (53%)** of the time, measured with the cursor anchored to his position at each step.
 
-The whole of it is on disk as `reference/cantos_full_djvu.txt`, outside version control because pages 153 onward are still in copyright. It is a second scan and a worse one. Over printed pages 3 to 152, where both texts cover the same words, the two agree on **95.9%** of them, and **93.4%** of the 884 words Cage took can be found in it anywhere. Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`: a standalone `m` occurs **69** times per 10,000 words where the cleaner text has none in 28,365, and `in` is short by about as much. That is why one word is dropped from a slip's alternatives, and it is the only repair this project makes to either text.
+The whole of it is on disk as `reference/cantos_full_djvu.txt`, outside version control because pages 153 onward are still in copyright. It is a second scan and a worse one. Over printed pages 3 to 152, where both texts cover the same words, the two agree on **95.9%** of them, and **93.1%** of the 898 words Cage took can be found in it anywhere. Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`: a standalone `m` occurs **69** times per 10,000 words where the cleaner text has none in 28,365, and `in` is short by about as much. That is why one word is dropped from a slip's alternatives, and it is the only repair this project makes to either text.
 
-His own pages are read once, from a PDF of _X: Writings '79-'82_, which is the only source here for his lines; Pound's text is not read from one. That text layer gets the words right and loses capitals, and a capital is what marks the spine: one line arrives with the R of `secuRities` gone, so it spells EZA and is unusable. The spine supplies it. The letters are EZRA then POUND in order, so a line whose capitals read E, Z, A is missing an R and the R must fall between the word carrying the Z and the word carrying the A; where exactly one word there contains the letter, the mark is determined. That takes 200 lines to 224 and 894 presentations to 1007 without a second scan.
+His own pages are read once, from a PDF of _X: Writings '79-'82_, which is the only source here for his lines; Pound's text is not read from one. That text layer gets the words right and loses capitals, and a capital is what marks the spine: one line arrives with the R of `secuRities` gone, so it spells EZA and is unusable. The spine supplies it. The letters are EZRA then POUND in order, so a line whose capitals read E, Z, A is missing an R and the R must fall between the word carrying the Z and the word carrying the A; where exactly one word there contains the letter, the mark is determined. That takes 201 lines to 225 and 898 presentations to 1011 without a second scan.
 
-That is nearly all of him. His pages hold 243 lines of text: 6 of headnote, the title, 3 printed page numbers, and 233 of the poem. We have **224 of the 233**. The 9 we lack each lost a capital, and in 5 of them it fell inside Pound's Greek, which this copy renders as `cto-cpaAiZetj'` and `daXao-crr)?`, so no reading can say which letter was marked. This project recorded his poem as 363 lines until the pages were counted: that figure came of slicing the book from his title to the next titled section, which takes in the piece printed after his.
+That is nearly all of him. His pages hold 243 lines of text: 6 of headnote, the title, 3 printed page numbers, and 233 of the poem. We have **225 of the 233**. The 8 we lack each lost a capital, and in 5 of them it fell inside Pound's Greek, which this copy renders as `cto-cpaAiZetj'` and `daXao-crr)?`, so no reading of the scan can say which letter was marked. One such line is now read off the book and shows why: in `Ζεῦ ἄρχηγε` he marks the R with the Greek rho, and the scan reads that rho as a capital P and the final upsilon of `Ζεῦ` as a capital O, so the line appears to spell EZOPA. This project recorded his poem as 363 lines until the pages were counted: that figure came of slicing the book from his title to the next titled section, which takes in the piece printed after his.
 
-A 400 dpi re-read was tried as a second opinion and dropped. It recovered the same 222 lines and agreed on which word carries each letter in 210 of 218 comparable ones, the eight differences being about where a word ends rather than which word is marked. But its own word errors cost more than that was worth: it read `pluto` as `piuto`, desynced the alignment against Pound, and duplicated a line so that `Pit` appeared to present P twice, inventing a breach of rule 4 that does not exist.
+A 400 dpi re-read was tried as a second opinion and dropped. It recovered the same lines and agreed on which word carries each letter in 210 of 218 comparable ones, the eight differences being about where a word ends rather than which word is marked. But its own word errors cost more than that was worth: it read `pluto` as `piuto`, desynced the alignment against Pound, and duplicated a line so that `Pit` appeared to present P twice, inventing a breach of rule 4 that does not exist.
 
 Two of his tokens still resist placement, `sEa-jauZionda` and `uP-Other`. Neither is damage: they are two spine words each, joined by a hyphen he put between spine words that sit together with no wing between them. Pound has `sea` on page 21 and `jauzionda` on page 22, and `up-stairs` with `other` further on; neither hyphenated form occurs anywhere in the Cantos. Only `ritz-carlton` does, which is why rule 3 stands at one case rather than three.
 
