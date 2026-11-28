@@ -2,7 +2,7 @@
 
 Notes that cost time to learn. Read them before touching the texts or the figures.
 
-## The three texts, and which question each one answers
+## The texts, and which question each one answers
 
 | path                                                        | what it is                                                       | use it for                                                                                    |
 | ----------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -10,6 +10,8 @@ Notes that cost time to learn. Read them before touching the texts or the figure
 | `corpus/cantos_pp3-152.txt`                                 | printed pages 3-152, Cantos I-XXX, from an Internet Archive scan | anything aligning Cage to Pound; it is committed because those cantos are out of US copyright |
 | `reference/cantos_full_djvu.txt`                            | the whole Cantos, a second and worse scan                        | spans past page 152; gitignored, measurement only, pages 153+ are still in copyright          |
 | `reference/by_text_layer.tsv`, `reference/by_inference.tsv` | Cage's own 222 lines, from `pdftotext` over his book             | his choices; gitignored, the 1982 book is in copyright                                        |
+
+**Say whose text you mean.** Three of these are Pound and two are Cage, and the word "scan" fits both, which has caused real confusion. Pound: one hand-typed fragment and two OCR texts from different Internet Archive copies. Cage: `pdftotext` over his book, and a 400 dpi tesseract pass (`load_second_reading`) kept for corroborating a line rather than for measurement.
 
 **Pound's whole text is available.** `cage.full_pound()` returns 139,669 words. "Past where our corpus stops" is never a reason a measurement cannot be made; it is only a reason to reach for the full text and say which text supplied the answer. Prefer `cantos_pp3-152.txt` where the span lies inside it, because it is hand-checked, and fall back to the scan otherwise.
 
