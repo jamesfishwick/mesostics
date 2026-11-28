@@ -275,9 +275,14 @@ def slips():
             span = range(hit[placed.index(before[0])] + 1,
                          hit[placed.index(after[0])])
             forbidden = {before[1], after[1]}
+            # A lone "m" is this scan reading Pound's "in", never his word:
+            # it occurs 69 times per 10,000 words in the scan and not once in
+            # 28,365 clean ones, and "in" is short by about as much. Leaving
+            # it in puts the word he printed among the words he could have
+            # printed instead.
             permitted = [words[j] for j in span
                          if not set(words[j].upper()) & forbidden
-                         and len(cage.bare(words[j])) > 1]
+                         and cage.bare(words[j]) != "m"]
             source = name
             break
         out.append((word, carried, f"{before[1]} and {after[1]}", source, permitted))

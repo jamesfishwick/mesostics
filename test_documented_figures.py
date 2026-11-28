@@ -115,6 +115,38 @@ class TestCageFigures:
                 assert_claimed(f"`{alternative}`", f"an alternative to {word!r}",
                                "FINDINGS.md")
 
+    def test_the_full_text_is_as_good_as_the_prose_says(self):
+        """The scan supplying the later spans is measured, not assumed."""
+        import collections
+        import difflib
+
+        import analysis
+        import cage
+        if cage.full_pound() is None:
+            pytest.skip("needs reference/cantos_full_djvu.txt")
+        clean = [cage.bare(w) for w in analysis.corpus_words(analysis.PP3_152)]
+        scan = [cage.bare(w) for w in cage.full_pound()]
+        # Compared over the overlap plus a margin, because the scan carries
+        # front matter the corpus does not and the two never line up exactly.
+        blocks = difflib.SequenceMatcher(
+            None, clean, scan[:len(clean) + 3000], autojunk=False
+        ).get_matching_blocks()
+        agreed = 100 * sum(n for _, _, n in blocks) / len(clean)
+        assert_claimed(f"**{agreed:.1f}%**", "the two scans agreeing", "FINDINGS.md")
+
+        his = [cage.bare(w) for _, line in cage.load_reference()
+               for _, w in cage.presentations(line)]
+        vocabulary = set(scan)
+        found = 100 * sum(w in vocabulary for w in his) / len(his)
+        assert_claimed(f"**{found:.1f}%**", "his words the scan holds", "FINDINGS.md")
+
+        stray = 10000 * collections.Counter(scan)["m"] / len(scan)
+        assert_claimed(f"**{stray:.0f}**", "stray m per 10,000 words", "FINDINGS.md")
+        assert collections.Counter(clean)["m"] == 0, (
+            "a standalone m in the clean text would make it a word of Pound's "
+            "and the slips table drops it as scan damage"
+        )
+
     def test_agreement(self):
         import analysis
         compared, agreed, _ = analysis.agreement()

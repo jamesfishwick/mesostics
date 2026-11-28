@@ -321,10 +321,10 @@ class TestAnalysis:
         for word, carried, _, _, permitted in cage_trace.slips():
             assert permitted, f"no alternative placed for the {word!r} slip"
             # An alternative that carries the letter in play would have been
-            # the same breach, and a one-letter token is scan damage.
+            # the same breach, and a lone "m" is the scan's reading of "in".
             for alternative in permitted:
                 assert carried not in alternative.upper(), alternative
-                assert len(cage.bare(alternative)) > 1, alternative
+                assert cage.bare(alternative) != "m", alternative
 
     def test_a_slip_is_not_guessed_from_the_source_walk(self):
         """Matching a slip to a source word means matching "in" by spelling.

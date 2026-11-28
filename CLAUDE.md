@@ -4,16 +4,18 @@ Notes that cost time to learn. Read them before touching the texts or the figure
 
 ## The three texts, and which question each one answers
 
-| path                                                        | what it is                                               | use it for                                                                                    |
-| ----------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `corpus/canto_i.txt`                                        | printed pages 3-5                                        | the generator's default source                                                                |
-| `corpus/cantos_pp3-152.txt`                                 | printed pages 3-152, Cantos I-XXX, hand-checked to 99.5% | anything aligning Cage to Pound; it is committed because those cantos are out of US copyright |
-| `reference/cantos_full_djvu.txt`                            | the whole Cantos, from a scan                            | spans past page 152; gitignored, measurement only, pages 153+ are still in copyright          |
-| `reference/by_text_layer.tsv`, `reference/by_inference.tsv` | Cage's own 222 lines, from `pdftotext` over his book     | his choices; gitignored, the 1982 book is in copyright                                        |
+| path                                                        | what it is                                                       | use it for                                                                                    |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `corpus/canto_i.txt`                                        | printed pages 3-5                                                | the generator's default source                                                                |
+| `corpus/cantos_pp3-152.txt`                                 | printed pages 3-152, Cantos I-XXX, from an Internet Archive scan | anything aligning Cage to Pound; it is committed because those cantos are out of US copyright |
+| `reference/cantos_full_djvu.txt`                            | the whole Cantos, a second and worse scan                        | spans past page 152; gitignored, measurement only, pages 153+ are still in copyright          |
+| `reference/by_text_layer.tsv`, `reference/by_inference.tsv` | Cage's own 222 lines, from `pdftotext` over his book             | his choices; gitignored, the 1982 book is in copyright                                        |
 
 **Pound's whole text is available.** `cage.full_pound()` returns 139,669 words. "Past where our corpus stops" is never a reason a measurement cannot be made; it is only a reason to reach for the full text and say which text supplied the answer. Prefer `cantos_pp3-152.txt` where the span lies inside it, because it is hand-checked, and fall back to the scan otherwise.
 
-The scan has its own word errors, so read what it gives before quoting it: it reads Pound's `in` as `m` on the page holding one of the three slips, which put the word Cage printed into a list of words he could have printed instead.
+There is no pure text of the whole Cantos here, and do not write as though there were. `canto_i.txt` is the only hand-typed text, 572 words. The other two are scans: they agree with each other on 95.9% of the words over pages 3 to 152, and the full one holds 93.4% of the words Cage took.
+
+Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`. A standalone `m` runs 69 per 10,000 words in it against none in 28,365 clean ones, which is why the slips table drops that one token and nothing else. Measure a token's rate in both texts before calling it damage; a blanket rule against short tokens also threw away Pound's `T.`
 
 ## The only PDF here is Cage's book
 
