@@ -9,11 +9,15 @@ Notes that cost time to learn. Read them before touching the texts or the figure
 | `corpus/canto_i.txt`                                        | printed pages 3-5                                        | the generator's default source                                                                |
 | `corpus/cantos_pp3-152.txt`                                 | printed pages 3-152, Cantos I-XXX, hand-checked to 99.5% | anything aligning Cage to Pound; it is committed because those cantos are out of US copyright |
 | `reference/cantos_full_djvu.txt`                            | the whole Cantos, from a scan                            | spans past page 152; gitignored, measurement only, pages 153+ are still in copyright          |
-| `reference/by_text_layer.tsv`, `reference/by_inference.tsv` | Cage's own 222 lines                                     | his choices; gitignored, the 1982 book is in copyright                                        |
+| `reference/by_text_layer.tsv`, `reference/by_inference.tsv` | Cage's own 222 lines, from `pdftotext` over his book     | his choices; gitignored, the 1982 book is in copyright                                        |
 
 **Pound's whole text is available.** `cage.full_pound()` returns 139,669 words. "Past where our corpus stops" is never a reason a measurement cannot be made; it is only a reason to reach for the full text and say which text supplied the answer. Prefer `cantos_pp3-152.txt` where the span lies inside it, because it is hand-checked, and fall back to the scan otherwise.
 
 The scan has its own word errors, so read what it gives before quoting it: it reads Pound's `in` as `m` on the page holding one of the three slips, which put the word Cage printed into a list of words he could have printed instead.
+
+## The only PDF here is Cage's book
+
+`~/Downloads/Cage_John_X_Writings_78-82.pdf`, which `cage.extract_from_pdf` reads with `pdftotext -layout` to keep the margin references on their line. Pound comes from plain text on both sides. Say "his book" rather than "the PDF", which reads as though Pound were in one too.
 
 ## Cage did not use a scanner
 
@@ -36,6 +40,10 @@ Never match a single word by spelling. `in` and `the` occur everywhere and the f
 The global `pre-commit` hook runs a formatter over every staged `.md` and re-stages it, so tables come back re-padded. An edit script written against the unformatted text then matches nothing, changes nothing and reports nothing. Read the file first and `assert old in s` before `str.replace`. (Two edits no-op'd that way and a stale figure reached `main`.)
 
 The same hook commits a staged `.md` whole, lifting unstaged hunks into the commit. To split one across commits, put the intended content in the working tree before each commit.
+
+## His lines do not go in this repository
+
+It is public and his book is in copyright. The README quotes the one verified pair and nothing else should appear, in any form: `corpus/output.png` held eight of his lines as an image from the first commit until it was untracked, which no `.gitignore` entry caught because it is a picture. Check what an artifact contains before committing it.
 
 ## Git
 
