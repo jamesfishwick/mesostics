@@ -63,7 +63,7 @@ These rest on 50 decorated spans where rule 7 rests on 315 choices. Read them as
 
 ## Where he slipped
 
-Three times in 1,532 opportunities, all against rule 5. `just trace` prints the table.
+Three times in 1,532 opportunities, all against rule 5. `just trace` prints the table. Each is corroborated: the two readings of his pages, taken by different means and carrying different word errors, agree on every word and every mark of all three lines, differing only in reading `m's` as `m;s`.
 
 The rule only forbids, so what it asked of him was to pass the word and print one of the others in that span, or none. There were others every time, and the last column is all of them: the words between those two marks carrying neither letter in play.
 

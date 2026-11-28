@@ -307,6 +307,27 @@ class TestAnalysis:
         table = cage_trace.as_slips(found)
         assert table.count("|") >= 5 * (len(found) + 2)
 
+    def test_two_readings_of_his_pages_agree_about_the_slips(self):
+        """A breach of his own rule is the kind of claim that wants a witness.
+
+        The two readings are taken by different means and have different word
+        errors, so agreeing on every word and every mark of a line is not
+        something either could do alone.
+        """
+        import analysis
+        second = cage.load_second_reading()
+        if not second:
+            pytest.skip("needs reference/by_ocr.tsv, the 400 dpi reading")
+        spelled = {" ".join(cage.bare(w) for w in line.split()): line
+                   for _, line in second}
+        _, _, found = analysis.audit_wings()
+        for line, word, carried in found:
+            other = spelled.get(" ".join(cage.bare(w) for w in line.split()))
+            assert other, f"the second reading has no line matching {line!r}"
+            assert ([c for w in other.split() for c in w if c.isupper()]
+                    == [c for w in line.split() for c in w if c.isupper()]), other
+            assert word in other.split(), f"{word!r} is not in {other!r}"
+
     def test_each_slip_carries_what_the_rule_allowed_instead(self):
         """The rule left him words every time, and the table has to name them.
 

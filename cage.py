@@ -39,6 +39,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 # that align him to Pound are asked of the text layer.
 TEXT_LAYER_PATH = os.path.join(_HERE, "reference", "by_text_layer.tsv")
 INFERRED_PATH = os.path.join(_HERE, "reference", "by_inference.tsv")
+OCR_PATH = os.path.join(_HERE, "reference", "by_ocr.tsv")
 
 # The whole Cantos, for questions the committed corpus cannot reach. Pages 153
 # onward are still in copyright, so they are not in this repository; this file
@@ -287,6 +288,20 @@ def load_structure():
         if os.path.exists(path):
             return _load(path)
     return CANTO_I
+
+
+def load_second_reading():
+    """His lines as a 400 dpi tesseract pass reads them, for corroboration only.
+
+    Two readings of the same pages, taken by different means, make a claim
+    about his text checkable. This one is not used for measurement: its word
+    errors desync an alignment against Pound, which is why `load_reference`
+    exists and why that experiment was dropped. What it is good for is
+    agreeing or disagreeing with the other reading about a particular line.
+
+    Returns [] where the file has not been built.
+    """
+    return _load(OCR_PATH) if os.path.exists(OCR_PATH) else []
 
 
 def report():
