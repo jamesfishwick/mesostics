@@ -96,6 +96,25 @@ class TestCageFigures:
         import cage
         assert_claimed(f"{len(cage.load_reference())}", "his mesostic lines", "FINDINGS.md")
 
+    def test_slip_alternatives(self):
+        """The alternatives are the point of the slips table, so they are checked.
+
+        Two of the three slips fall past printed page 152, so they need the
+        full text of the Cantos, which is not in this repository.
+        """
+        import trace as cage_trace
+
+        import cage
+        if cage.full_pound() is None:
+            pytest.skip("needs reference/cantos_full_djvu.txt to place two slips")
+        for word, _, _, _, permitted in cage_trace.slips():
+            assert permitted, f"no alternative placed for the {word!r} slip"
+            assert_claimed(f"{len(permitted)} words", f"alternatives to {word!r}",
+                           "FINDINGS.md")
+            for alternative in permitted:
+                assert_claimed(f"`{alternative}`", f"an alternative to {word!r}",
+                               "FINDINGS.md")
+
     def test_agreement(self):
         import analysis
         compared, agreed, _ = analysis.agreement()

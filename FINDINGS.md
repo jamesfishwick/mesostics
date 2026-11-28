@@ -65,13 +65,15 @@ These rest on 50 decorated spans where rule 7 rests on 315 choices. Read them as
 
 Three times in 1,532 opportunities, all against rule 5. `just trace` prints the table.
 
-The rule only forbids, so there is no column for what he should have used instead: passing the word and printing nothing was the whole of what it required.
+The rule only forbids, so what it asked of him was to pass the word and print one of the others in that span, or none. There were others every time, and the last column is all of them: the words between those two marks carrying neither letter in play.
 
-| rule | slip                                                                      |
-| ---- | ------------------------------------------------------------------------- |
-| 5    | `in` carries N between N and D                                            |
-| 5    | `bull-dog` carries U between U and N, a word already printed on that line |
-| 5    | `in` carries N between U and N                                            |
+| rule | slip                                                                      | the rule allowed him                                                                                                                     |
+| ---- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 5    | `in` carries N between N and D                                            | 14 words: `her.”`, `Titter`, `of`, `about`, `me,`, `always.`, `from`, `Hesperus...”`, `Hush`, `of`, `the`, `light`, `from`, `sea-crest.` |
+| 5    | `bull-dog` carries U between U and N, a word already printed on that line | 8 words: `M’s`, `Mr`, `Moore’s`, `et`, `est`, `it`, `is`, `my`                                                                           |
+| 5    | `in` carries N between U and N                                            | 4 words: `With`, `greek`, `tags`, `his`                                                                                                  |
+
+A slip is placed back in Pound by its line's whole spine sequence and not by the word itself. One `in` matches hundreds of places; five marks in order pin each of these lines to a stretch of 40 source words or fewer, and the span is what makes the alternatives measurable.
 
 ## Two claims his text denies
 

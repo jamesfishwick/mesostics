@@ -305,8 +305,26 @@ class TestAnalysis:
         assert [w for w, *_ in found] == ["in", "bull-dog", "in"]
         assert [c for _, c, *_ in found] == ["N", "U", "N"]
         table = cage_trace.as_slips(found)
-        assert "pass it, print nothing" in table
-        assert table.count("|") >= 4 * (len(found) + 2)
+        assert table.count("|") >= 5 * (len(found) + 2)
+
+    def test_each_slip_carries_what_the_rule_allowed_instead(self):
+        """The rule left him words every time, and the table has to name them.
+
+        A slip's span is found by matching its line's whole spine sequence in
+        Pound, so the two past printed page 152 need his full text.
+        """
+        import trace as cage_trace
+
+        import cage
+        if cage.full_pound() is None:
+            pytest.skip("needs reference/cantos_full_djvu.txt to place two slips")
+        for word, carried, _, _, permitted in cage_trace.slips():
+            assert permitted, f"no alternative placed for the {word!r} slip"
+            # An alternative that carries the letter in play would have been
+            # the same breach, and a one-letter token is scan damage.
+            for alternative in permitted:
+                assert carried not in alternative.upper(), alternative
+                assert len(cage.bare(alternative)) > 1, alternative
 
     def test_a_slip_is_not_guessed_from_the_source_walk(self):
         """Matching a slip to a source word means matching "in" by spelling.

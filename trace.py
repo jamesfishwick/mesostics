@@ -216,38 +216,94 @@ def summary(rows):
     return "\n".join(out)
 
 
-def slips():
-    """Words he printed that his own rule forbade.
+def _window(bare, sequence):
+    """The shortest stretch of a text holding `sequence` as an ordered subsequence.
 
-    Detected on his printed lines, not on the source walk: a slip is a fact
-    about what reached the page. Each row gives the word, the letter that
-    forbade it, and the two spine letters it sat between. There is nothing he
-    should have printed instead, because the rule only forbids; passing the
-    word and printing nothing was the whole of what it required.
+    One word is not enough to place a slip. `in` and `the` occur everywhere,
+    and matching the first one puts the span hundreds of words from where he
+    was reading. A whole line's spine words in order are specific: five of
+    them pinned every slip here to a stretch of forty words or fewer.
+    """
+    best = None
+    for first in [j for j, b in enumerate(bare) if b == sequence[0]]:
+        at, hit = first, [first]
+        for want in sequence[1:]:
+            at = next((k for k in range(at + 1, len(bare)) if bare[k] == want), None)
+            if at is None:
+                break
+            hit.append(at)
+        else:
+            if best is None or hit[-1] - hit[0] < best[-1] - best[0]:
+                best = hit
+    return best
+
+
+def slips():
+    """Words he printed that his own rule forbade, and what it left him instead.
+
+    A slip is a fact about his printed line, so it is found there rather than
+    on the source walk. Placing it back in Pound then gives the span he was
+    working in, and the span gives the alternatives: the words between the two
+    marks carrying neither letter in play, which is the whole of what the rule
+    allowed him to print there.
+
+    The committed corpus answers this for a slip on pages 3 to 152 and the
+    gitignored full text for the two past it. Returns
+    (word, carried, between, source, permitted) per slip.
     """
     import analysis
 
     _, _, found = analysis.audit_wings()
+    texts = [("pages 3-152", analysis.corpus_words(analysis.PP3_152)),
+             ("the full text", cage.full_pound() or [])]
+
     out = []
     for line, word, carried in found:
-        marks = [(i, c) for i, w in enumerate(line.split())
-                 for c in w if c.isupper()]
-        at = next((n for n, w in enumerate(line.split()) if w == word), None)
-        between = [c for i, c in marks if i < at][-1:] + [c for i, c in marks if i > at][:1]
-        out.append((word, carried, "".join(between) or "?", line))
+        tokens = line.split()
+        marks = [(i, c) for i, w in enumerate(tokens) for c in w if c.isupper()]
+        at = next(i for i, w in enumerate(tokens) if w == word)
+        before = [(i, c) for i, c in marks if i < at][-1]
+        after = next((i, c) for i, c in marks if i > at)
+        sequence = [cage.bare(tokens[i]) for i, _ in marks]
+
+        permitted, source = None, None
+        for name, words in texts:
+            hit = _window([cage.bare(w) for w in words], sequence)
+            if hit is None:
+                continue
+            placed = [i for i, _ in marks]
+            span = range(hit[placed.index(before[0])] + 1,
+                         hit[placed.index(after[0])])
+            forbidden = {before[1], after[1]}
+            permitted = [words[j] for j in span
+                         if not set(words[j].upper()) & forbidden
+                         and len(cage.bare(words[j])) > 1]
+            source = name
+            break
+        out.append((word, carried, f"{before[1]} and {after[1]}", source, permitted))
     return out
 
 
 def as_slips(rows):
-    preamble = ("Words he printed that his own rule forbade. The rule only "
-                "forbids, so what he should have used instead reads the same "
-                "every time: nothing, the word passed over.")
+    """The slips as a table: what he printed, and what the rule left him."""
+    # One-letter tokens are dropped above rather than listed. The scan of the
+    # pages past the corpus reads Pound's "in" as "m", so the word he printed
+    # would otherwise appear among the words he could have printed instead.
+    preamble = ("Words he printed that his own rule forbade. The last column is "
+                "every word the rule did allow him in that span: the ones "
+                "carrying neither letter in play.")
     lines = ["", "## Slips", "", preamble, "",
-             "| printed | carries | between | required |",
-             "| --- | --- | --- | --- |"]
-    for word, carried, between, _ in rows:
-        a, b = (between + "--")[0], (between + "--")[1]
-        lines.append(f"| `{word}` | {carried} | {a} and {b} | pass it, print nothing |")
+             "| printed | carries | between | the rule allowed him | from |",
+             "| --- | --- | --- | --- | --- |"]
+    for word, carried, between, source, permitted in rows:
+        if permitted is None:
+            allowed = "unplaced in Pound"
+        elif len(permitted) > 20:
+            allowed = f"{len(permitted)} words, too many to name"
+        else:
+            allowed = ", ".join(f"`{w}`" for w in permitted)
+        lines.append(f"| `{word}` | {carried} | {between} | {allowed} "
+                     f"| {source or '-'} |")
     return "\n".join(lines)
 
 
