@@ -18,6 +18,7 @@ rebuild the full reference from a copy of the book for anyone who has one, and
 import os
 import re
 import subprocess
+import unicodedata
 import warnings
 
 import mesostics
@@ -76,6 +77,33 @@ def full_pound():
     return joined[max(0, start - 2):].split() if start > 0 else None
 
 
+# Pound writes Greek and Cage marks letters inside it, reading the Greek as
+# Greek: the rho of ἄρχηγε presents R and the upsilon of θυγάτηρ presents U,
+# not the P and Y their capitals resemble. The nine spine letters all have a
+# Greek counterpart, so the mapping is total where it matters.
+_GREEK = {
+    "\u03b1": "a", "\u03b2": "b", "\u03b3": "g", "\u03b4": "d", "\u03b5": "e",
+    "\u03b6": "z", "\u03b7": "e", "\u03b8": "th", "\u03b9": "i", "\u03ba": "k",
+    "\u03bb": "l", "\u03bc": "m", "\u03bd": "n", "\u03be": "x", "\u03bf": "o",
+    "\u03c0": "p", "\u03c1": "r", "\u03c2": "s", "\u03c3": "s", "\u03c4": "t",
+    "\u03c5": "u", "\u03c6": "ph", "\u03c7": "ch", "\u03c8": "ps", "\u03c9": "o",
+}
+
+
+def _romanize(char):
+    """The Latin letters a Greek character stands for, or the character itself.
+
+    Diacritics are stripped first: Pound's Greek is accented and breathed, and
+    an alpha with a rough breathing is still an alpha.
+    """
+    bare_char = "".join(c for c in unicodedata.normalize("NFKD", char)
+                        if not unicodedata.combining(c))
+    roman = _GREEK.get(bare_char.lower())
+    if roman is None:
+        return char
+    return roman.upper() if bare_char.isupper() else roman
+
+
 def presentations(line):
     """(spine letter, word carrying it), in order.
 
@@ -92,7 +120,7 @@ def presentations(line):
     does present two letters, and the count below treats all three as if they
     did.
     """
-    return [(char, word) for word in line.split()
+    return [(_romanize(char).upper()[0], word) for word in line.split()
             for char in word if char.isupper()]
 
 
@@ -171,8 +199,14 @@ EXTRACTION_ERRORS = {
 
 
 def bare(word):
-    """A word reduced to letters, so "arms," and "Arms" compare equal."""
-    stripped = re.sub(r"[^a-z]", "", word.lower())
+    """A word reduced to letters, so "arms," and "Arms" compare equal.
+
+    Greek is romanized rather than discarded. Dropping it would empty a word
+    like θυγάτηρ, which then matches nothing in Pound and carries no syllable
+    into the index, when it is an ordinary word of his source text.
+    """
+    romanized = "".join(_romanize(char) for char in word)
+    stripped = re.sub(r"[^a-z]", "", romanized.lower())
     return EXTRACTION_ERRORS.get(stripped, stripped)
 
 
