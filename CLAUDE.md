@@ -21,6 +21,8 @@ Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` ar
 
 ## The only PDF here is Cage's book
 
+`~/Downloads/Cage_John_X_Writings_78-82.pdf`, where the poem is PDF pages 115 to 121 and the printed pages are those minus 6: printed 109 to 115. The number at the foot of a page belongs to the lines above it, and the number at the right of a line is his reference into the Cantos, which is how to name a line when asking about it.
+
 `~/Downloads/Cage_John_X_Writings_78-82.pdf`, which `cage.extract_from_pdf` reads with `pdftotext -layout` to keep the margin references on their line. Pound comes from plain text on both sides. Say "his book" rather than "the PDF", which reads as though Pound were in one too.
 
 ## Cage did not use a scanner

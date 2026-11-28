@@ -95,6 +95,10 @@ class TestCageFigures:
     def test_line_count(self):
         import cage
         assert_claimed(f"{len(cage.load_reference())}", "his mesostic lines", "FINDINGS.md")
+        # How much of his poem we hold. It rises as lines are read off the
+        # book, so the prose has to move with it.
+        assert_claimed(f"**{len(cage.load_structure())} of the 233**",
+                       "how much of his poem we hold", "FINDINGS.md")
 
     def test_slip_alternatives(self):
         """The alternatives are the point of the slips table, so they are checked.

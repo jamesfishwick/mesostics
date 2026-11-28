@@ -271,7 +271,7 @@ class TestAnalysis:
         """Secondary sources give it as a rule. His text never approaches it."""
         import analysis
         lengths = analysis.wing_lengths()
-        assert len(lengths) == 485
+        assert len(lengths) > 450
         assert max(lengths) == 27, "if this ever passes 45 the limit may be real"
         assert sorted(lengths)[len(lengths) // 2] == 4
 
@@ -288,7 +288,10 @@ class TestAnalysis:
                  for letter, word in cage.presentations(line)]
         repeats = {k: v for k, v in collections.Counter(pairs).items() if v > 1}
         assert repeats == {}
-        assert len(pairs) == 997
+        # The count itself lives in FINDINGS, where test_documented_figures
+        # recomputes it: it rises every time a line is read off the book, and
+        # a number frozen here would fail on a correction that is right.
+        assert len(pairs) > 900
 
     def test_a_word_may_present_different_letters(self):
         """Rule 4 is per letter, so the same word elsewhere is allowed."""

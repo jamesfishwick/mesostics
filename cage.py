@@ -44,6 +44,13 @@ TEXT_LAYER_PATH = os.path.join(_HERE, "reference", "by_text_layer.tsv")
 INFERRED_PATH = os.path.join(_HERE, "reference", "by_inference.tsv")
 OCR_PATH = os.path.join(_HERE, "reference", "by_ocr.tsv")
 
+# Lines read off the physical book, where no reading of this PDF can settle
+# them: the capital fell inside Pound's Greek, or the scan turned "l'" into a
+# capital P so that "l'argent" arrived as "PargeNt". His text, so the file is
+# gitignored like the rest of him; the format is the raw extracted line, a
+# tab, and the corrected one.
+CORRECTIONS_PATH = os.path.join(_HERE, "reference", "corrections.tsv")
+
 # The whole Cantos, for questions the committed corpus cannot reach. Pages 153
 # onward are still in copyright, so they are not in this repository; this file
 # sits in the gitignored reference directory and is used for measurement only.
@@ -220,6 +227,13 @@ def extract_from_pdf(pdf_path, infer=True):
         raise ValueError(f"{pdf_path} does not contain Writing Through the Cantos")
     body = body[1].split("COMPOSITION IN RETROSPECT", 1)[0]
 
+    corrections = {}
+    if os.path.exists(CORRECTIONS_PATH):
+        with open(CORRECTIONS_PATH, encoding="utf-8") as source:
+            corrections = dict(
+                line.split("\t", 1) for line in source.read().splitlines()
+                if "\t" in line and not line.startswith("#"))
+
     rows, page = [], "?"
     for raw in body.split("\n"):
         stripped = raw.rstrip()
@@ -235,6 +249,7 @@ def extract_from_pdf(pdf_path, infer=True):
             page = token if re.fullmatch(r"\d+(?:-\d+)?", token) else "?"
             stripped = stripped[:reference.start()]
         line = " ".join(stripped.split())
+        line = corrections.get(line, line)
         if not is_spine_line(line):
             # The scan may have dropped a capital. The spine says which one
             # and roughly where, so it can often be put back. The alignment
