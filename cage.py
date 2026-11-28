@@ -82,10 +82,18 @@ def full_pound():
 # not the P and Y their capitals resemble. The nine spine letters all have a
 # Greek counterpart, so the mapping is total where it matters.
 #
+# He capitalises the Greek letter itself: ἄΡχηγε, ϑΥγάτηρ. Capital rho and
+# capital upsilon are the same shapes as Latin P and Y, so the scan reads them
+# as those and no reading of the page could tell the two apart. The question
+# does not need answering: the letter presented is the Greek one either way,
+# so both spellings are accepted and give the same mark, the same
+# romanization and the same indexed syllable.
+#
 # Upsilon is u here rather than the y English usually gives it outside a
 # diphthong, because he presents U with it and the index this feeds is his.
 # It records the syllable he spent on a letter, so it should spell the word
 # the way he read it: θυγάτηρ spends "thu" on U, not "thy".
+_STANDS_FOR = {"P": "\u03c1", "Y": "\u03c5"}
 _GREEK = {
     "\u03b1": "a", "\u03b2": "b", "\u03b3": "g", "\u03b4": "d", "\u03b5": "e",
     "\u03b6": "z", "\u03b7": "e", "\u03b8": "th", "\u03b9": "i", "\u03ba": "k",
@@ -93,6 +101,19 @@ _GREEK = {
     "\u03c0": "p", "\u03c1": "r", "\u03c2": "s", "\u03c3": "s", "\u03c4": "t",
     "\u03c5": "u", "\u03c6": "ph", "\u03c7": "ch", "\u03c8": "ps", "\u03c9": "o",
 }
+
+
+def _is_greek(word):
+    return any("\u0370" <= char <= "\u03ff" or "\u1f00" <= char <= "\u1fff"
+               for char in word)
+
+
+def _as_printed(word):
+    """A Greek word with his Latin stand-ins put back as the Greek they mark."""
+    if not _is_greek(word):
+        return word
+    return "".join(_STANDS_FOR.get(char, char).upper()
+                   if char in _STANDS_FOR else char for char in word)
 
 
 def _romanize(char):
@@ -126,7 +147,7 @@ def presentations(line):
     did.
     """
     return [(_romanize(char).upper()[0], word) for word in line.split()
-            for char in word if char.isupper()]
+            for char in _as_printed(word) if char.isupper()]
 
 
 def _subsequence(short, long):
@@ -210,7 +231,7 @@ def bare(word):
     like θυγάτηρ, which then matches nothing in Pound and carries no syllable
     into the index, when it is an ordinary word of his source text.
     """
-    romanized = "".join(_romanize(char) for char in word)
+    romanized = "".join(_romanize(char) for char in _as_printed(word))
     stripped = re.sub(r"[^a-z]", "", romanized.lower())
     return EXTRACTION_ERRORS.get(stripped, stripped)
 
