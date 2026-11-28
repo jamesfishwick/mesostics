@@ -216,9 +216,9 @@ just compare
 
 The reference is verified character for character against _X: Writings '79-'82_, p. 109.
 
-Only that one pair of Cage's lines is comparable. _Writing Through the Cantos_ runs to 198 mesostic lines, and each carries a margin reference to the page of _The Cantos_ it was drawn from; those references run from 3 to 782, so Cage wrote through the whole book while `corpus/canto_i.txt` holds pages 3 to 5. Every later line needs words we do not have. Those page references are also the roadmap for widening the comparison: add page 11 to the corpus and line 3 becomes checkable, and so on.
+Only that one pair of Cage's lines is comparable. _Writing Through the Cantos_ runs to 233 mesostic lines, and each carries a margin reference to the page of _The Cantos_ it was drawn from; those references run from 3 to 782, so Cage wrote through the whole book while `corpus/canto_i.txt` holds pages 3 to 5. Every later line needs words we do not have. Those page references are also the roadmap for widening the comparison: add page 11 to the corpus and line 3 becomes checkable, and so on.
 
-Cage's remaining lines are not in this repository. They are a copyrighted 1982 work and committing all 198 would republish it. `cage.extract_from_pdf()` rebuilds them from a copy of the book into `reference/`, which is outside version control.
+Cage's remaining lines are not in this repository. They are a copyrighted 1982 work and committing all 233 would republish it. `cage.extract_from_pdf()` rebuilds them from a copy of the book into `reference/`, which is outside version control.
 
 ### The Pallor vs. sheeP Problem
 

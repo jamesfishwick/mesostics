@@ -1,13 +1,16 @@
 """Check this implementation against Cage's own text.
 
-`Writing Through the Cantos` runs to 363 lines in *X: Writings '79-'82*, and
+`Writing Through the Cantos` runs to 233 lines in *X: Writings '79-'82*, and
 each pair carries a margin reference to the page of *The Cantos* it was drawn
-from. Those references run from 2 to 781, so Cage wrote through the whole book
+from. The count was long recorded here as 363, which came of slicing the book
+from his title to the next titled section and sweeping in the piece that
+follows; his own pages are 115 to 121 of the PDF and hold 243 lines of text,
+of which 10 are his headnote, title and printed page numbers. Those references run from 2 to 781, so Cage wrote through the whole book
 while `corpus/canto_i.txt` holds pages 3 to 5. Exactly one pair of his lines is
 therefore reproducible from our corpus, and it is the pair quoted below.
 
 The rest of his text stays out of this repository: it is a copyrighted 1982
-work and committing all 363 lines would republish it. `extract_from_pdf` will
+work and committing all 233 lines would republish it. `extract_from_pdf` will
 rebuild the full reference from a copy of the book for anyone who has one, and
 `REFERENCE_PATH` is where it lands, outside version control.
 """
@@ -194,7 +197,7 @@ def compare(reference=None):
 
 
 def extract_from_pdf(pdf_path, infer=True):
-    """Rebuild the full 363-line reference from a copy of the book.
+    """Rebuild the full 233-line reference from a copy of the book.
 
     Shells out to pdftotext because the margin references sit in a right-hand
     column and only a layout-preserving extraction keeps them on their line;
@@ -313,7 +316,7 @@ def report():
     agreed = sum(1 for *_, agree in rows if agree)
     print(f"\n{agreed}/{len(rows)} spine letters agree with Cage")
     if not os.path.exists(REFERENCE_PATH):
-        print("\nComparing against the one pair of Cage's 363 lines that Canto I can\n"
+        print("\nComparing against the one pair of Cage's 233 lines that Canto I can\n"
               "produce. Add more of The Cantos to corpus/ to widen this, and run\n"
               "extract_from_pdf() against the book to get the rest of his text.")
 
