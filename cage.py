@@ -20,6 +20,7 @@ import warnings
 import mesostics
 
 SPINE = "EZRAPOUND"
+SEGMENTS = ("EZRA", "POUND")
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Two readings of his eight pages, each better at a different thing.
@@ -37,7 +38,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 # So questions about his own text are asked of the OCR reading, and questions
 # that align him to Pound are asked of the text layer.
 TEXT_LAYER_PATH = os.path.join(_HERE, "reference", "by_text_layer.tsv")
-OCR_PATH = os.path.join(_HERE, "reference", "by_ocr.tsv")
+INFERRED_PATH = os.path.join(_HERE, "reference", "by_inference.tsv")
 REFERENCE_PATH = os.path.join(_HERE, "reference",
                               "writing_through_the_cantos.tsv")
 
@@ -69,6 +70,51 @@ def presentations(line):
             for char in word if char.isupper()]
 
 
+def _subsequence(short, long):
+    cursor = iter(long)
+    return all(char in cursor for char in short)
+
+
+def restore_capitals(line):
+    """Put back a capital the scan dropped, using the fact that the spine is known.
+
+    The letters are not a mystery: EZRA then POUND, in order. A line whose
+    capitals read E, Z, A is missing an R, and the R has to fall between the
+    word carrying the Z and the word carrying the A. Where exactly one word in
+    that stretch contains the letter, the mark is determined and no better
+    scan is needed.
+
+    This is what makes one reading enough. The PDF's text layer gets the words
+    right, which an alignment against Pound depends on, and loses capitals,
+    which this restores: 198 lines become 222. Returns None where more than
+    one word could carry the missing letter.
+    """
+    tokens = line.split()
+    marked = [(i, c) for i, w in enumerate(tokens) for c in w if c.isupper()]
+    found = "".join(c for _, c in marked)
+    for segment in SEGMENTS:
+        if found == segment or not found or not _subsequence(found, segment):
+            continue
+        out, seen, last = list(tokens), 0, -1
+        for want in segment:
+            if seen < len(marked) and marked[seen][1] == want:
+                last = marked[seen][0]
+                seen += 1
+                continue
+            stop = marked[seen][0] if seen < len(marked) else len(tokens)
+            candidates = [j for j in range(last + 1, stop)
+                          if want.lower() in tokens[j].lower()]
+            if len(candidates) != 1:
+                break
+            j = candidates[0]
+            at = out[j].lower().index(want.lower())
+            out[j] = out[j][:at] + want + out[j][at + 1:]
+            last = j
+        else:
+            return " ".join(out)
+    return None
+
+
 def is_spine_line(line):
     """True when the line's capitals spell one complete half of the name.
 
@@ -77,7 +123,7 @@ def is_spine_line(line):
     book are mesostics on other names, so neither spells EZRA or POUND.
     """
     marked = "".join(letter for letter, _ in presentations(line))
-    return marked in ("EZRA", "POUND")
+    return marked in SEGMENTS
 
 
 def spine_words(lines):
@@ -131,66 +177,7 @@ def compare(reference=None):
     return rows
 
 
-def _render_and_read(pdf_path, first, last, dpi, scratch):
-    """Render each page to PNG and read it with tesseract. Returns text lines.
-
-    tesseract will not take a PNG on stdin, so the render goes to a file.
-    """
-    lines = []
-    for number in range(first, last + 1):
-        stem = os.path.join(scratch, f"pg{number}")
-        subprocess.run(["pdftoppm", "-r", str(dpi), "-gray", "-f", str(number),
-                        "-l", str(number), "-png", "-singlefile", pdf_path, stem],
-                       check=True, capture_output=True)
-        # tesseract exits non-zero on warnings while still producing output,
-        # so its status is not checked; an empty read is the real failure.
-        read = subprocess.run(["tesseract", stem + ".png", "-", "--psm", "6"],
-                              capture_output=True, check=False)
-        text = read.stdout.decode("utf-8", "replace")
-        if not text.strip():
-            raise RuntimeError(f"tesseract read nothing from page {number}: "
-                               f"{read.stderr.decode('utf-8', 'replace')[:200]}")
-        lines += text.split("\n")
-    return lines
-
-
-def extract_by_ocr(pdf_path, first=115, last=123, dpi=400):
-    """Re-read his pages from the page images rather than the PDF's text layer.
-
-    The embedded layer drops capitals, and a capital is the whole point: it is
-    what marks the spine. One line comes through as "papEr ... braZilian ...
-    s.A." with the R gone, which spells EZA, so the line is unusable and the
-    EZRA/POUND alternation appears to break. Rendered at 400 dpi and read
-    again it is "secuRities", and the line is fine.
-
-    Recovers 222 clean lines against 198 from the text layer, and brings the
-    segment counts to 112 EZRA and 110 POUND from 106 and 92.
-    """
-    # The renders go beside the extracted text rather than into a fresh
-    # temporary directory: tesseract could not open files there under the
-    # sandbox this runs in, reporting the image as missing while it existed.
-    scratch = os.path.join(os.path.dirname(REFERENCE_PATH), "pages")
-    os.makedirs(scratch, exist_ok=True)
-    rows, page = [], "?"
-    pages = _render_and_read(pdf_path, first, last, dpi, scratch)
-    for raw in pages:
-        line = re.sub(r"^[|\s]+", "", raw.rstrip())
-        reference = re.search(r"\s+(\d{1,3}(?:-\d{1,3})?)\s*$", line)
-        if reference:
-            page = reference.group(1)
-            line = line[:reference.start()]
-        line = " ".join(line.split())
-        if is_spine_line(line):
-            rows.append((page, line))
-
-    os.makedirs(os.path.dirname(REFERENCE_PATH), exist_ok=True)
-    with open(REFERENCE_PATH, "w", encoding="utf-8") as out:
-        for page, line in rows:
-            out.write(f"{page}\t{line}\n")
-    return rows
-
-
-def extract_from_pdf(pdf_path):
+def extract_from_pdf(pdf_path, infer=True):
     """Rebuild the full 363-line reference from a copy of the book.
 
     Shells out to pdftotext because the margin references sit in a right-hand
@@ -230,7 +217,15 @@ def extract_from_pdf(pdf_path):
             stripped = stripped[:reference.start()]
         line = " ".join(stripped.split())
         if not is_spine_line(line):
-            continue
+            # The scan may have dropped a capital. The spine says which one
+            # and roughly where, so it can often be put back. The alignment
+            # reading is built without this: the recovered lines carry page
+            # references the scan did not print, so they inherit one and some
+            # land inside a page range they do not belong to, which desynced a
+            # forward-only walk against Pound.
+            line = restore_capitals(line) if infer else None
+            if not line:
+                continue
         rows.append((page, line))
 
     os.makedirs(os.path.dirname(REFERENCE_PATH), exist_ok=True)
@@ -260,12 +255,20 @@ def load_reference():
 
 
 def load_structure():
-    """His lines as a 400 dpi re-read gives them: every capital, some bad words.
+    """His lines with every capital present, for questions about his own text.
 
-    This is the one for questions about his own text, where the capitals are
-    the evidence and no alignment to Pound is involved.
+    The words come from the PDF's text layer and the capitals it dropped are
+    put back by inference from the spine, so one reading serves both: 222
+    lines and 997 presentations where the raw layer gives 198 and 884.
+
+    A 400 dpi re-read of the pages was tried as a second opinion and dropped.
+    It recovered the same 222 lines and agreed on which word carries each
+    letter in 210 of 218 comparable ones, but its own word errors cost more
+    than that was worth: it read "pluto" as "piuto", desynced an alignment
+    against Pound, and duplicated a line so that "Pit" appeared to present P
+    twice, inventing a breach of rule 4 that does not exist.
     """
-    for path in (OCR_PATH, REFERENCE_PATH):
+    for path in (INFERRED_PATH, REFERENCE_PATH):
         if os.path.exists(path):
             return _load(path)
     return CANTO_I

@@ -72,7 +72,7 @@ class TestReference:
         assert marked == cage.SPINE
 
     def test_load_reference_falls_back_without_an_extract(self, monkeypatch):
-        for name in ("TEXT_LAYER_PATH", "OCR_PATH", "REFERENCE_PATH"):
+        for name in ("TEXT_LAYER_PATH", "INFERRED_PATH", "REFERENCE_PATH"):
             monkeypatch.setattr(cage, name, "/nonexistent/cantos.tsv")
         assert cage.load_reference() == cage.CANTO_I
         assert cage.load_structure() == cage.CANTO_I
@@ -271,22 +271,24 @@ class TestAnalysis:
         """Secondary sources give it as a rule. His text never approaches it."""
         import analysis
         lengths = analysis.wing_lengths()
-        assert len(lengths) == 471
-        assert max(lengths) == 28, "if this ever passes 45 the limit may be real"
+        assert len(lengths) == 485
+        assert max(lengths) == 27, "if this ever passes 45 the limit may be real"
         assert sorted(lengths)[len(lengths) // 2] == 4
 
-    def test_rule_four_has_exactly_one_exception(self):
-        """Read at 400 dpi, 998 presentations hold one repeat: Pit for P, twice.
+    def test_rule_four_holds_without_exception(self):
+        """997 presentations, no word ever presenting the same letter twice.
 
-        The text layer missed it by losing 24 lines. One slip in 998 sits
-        alongside the three in his wing prohibition.
+        A 400 dpi re-read once suggested one breach, "Pit" presenting P twice.
+        That was its own duplicated line: the reading used here, whose words
+        come from the text layer, has the line once.
         """
         import collections
         pairs = [(letter, cage.bare(word))
                  for _, line in cage.load_structure()
                  for letter, word in cage.presentations(line)]
         repeats = {k: v for k, v in collections.Counter(pairs).items() if v > 1}
-        assert repeats == {("P", "pit"): 2}
+        assert repeats == {}
+        assert len(pairs) == 997
 
     def test_a_word_may_present_different_letters(self):
         """Rule 4 is per letter, so the same word elsewhere is allowed."""

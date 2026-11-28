@@ -9,8 +9,8 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-116) 
 | 1 | Read the source once, forward, never returning             | his page references climb 2 to 781 with one backward step | certain          |
 | 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                 | certain          |
 | 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R         | certain          |
-| 4 | Never present a letter with a syllable already spent on it | 998 presentations, one reuse                              | certain, 1 slip  |
-| 5 | Between two spine letters, print no word carrying either   | 532 of 535 printed wing words                             | certain, 3 slips |
+| 4 | Never present a letter with a syllable already spent on it | 997 presentations, no reuse                               | certain          |
+| 5 | Between two spine letters, print no word carrying either   | 529 of 532 printed wing words                             | certain, 3 slips |
 | 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                              | certain          |
 | 7 | Of the words that could present a letter, take one         | a draw made per letter                                    | **modelled**     |
 | 8 | Of the words you may print beside it, print some           | a draw made per span                                      | **modelled**     |
@@ -63,14 +63,13 @@ These rest on 50 decorated spans where rule 7 rests on 315 choices. Read them as
 
 ## Where he slipped
 
-Four times in 1,533 opportunities.
+Three times in 1,532 opportunities, all against rule 5.
 
 | rule | slip                                                                      |
 | ---- | ------------------------------------------------------------------------- |
 | 5    | `in` carries N between N and D                                            |
 | 5    | `bull-dog` carries U between U and N, a word already printed on that line |
 | 5    | `in` carries N between U and N                                            |
-| 4    | `Pit` presents P twice                                                    |
 
 ## Two claims his text denies
 
@@ -114,7 +113,9 @@ DECLINED is the column that matters. His stated rules forbade none of those 379 
 
 `corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **315** of his 998 spine choices, and of those this implementation would pick his word **168 (53%)** of the time, measured with the cursor anchored to his position at each step.
 
-His own pages are read twice and neither reading is kept alone. The PDF's text layer gets words right and loses capitals, and a capital is what marks the spine: one line arrives with the R of `secuRities` gone, so it spells EZA and is unusable. Rendered at 400 dpi and read again it recovers 222 lines and 998 presentations from 198 and 884, every margin reference legible where 141 of 198 were before. It pays with word errors of its own, `pluto` as `piuto`, which desync a forward-only alignment against Pound. So questions about his own text go to the re-read and questions that align him to Pound go to the text layer.
+His own pages are read once. The PDF's text layer gets the words right and loses capitals, and a capital is what marks the spine: one line arrives with the R of `secuRities` gone, so it spells EZA and is unusable. The spine supplies it. The letters are EZRA then POUND in order, so a line whose capitals read E, Z, A is missing an R and the R must fall between the word carrying the Z and the word carrying the A; where exactly one word there contains the letter, the mark is determined. That takes 198 lines to 222 and 884 presentations to 997 without a second scan.
+
+A 400 dpi re-read was tried as a second opinion and dropped. It recovered the same 222 lines and agreed on which word carries each letter in 210 of 218 comparable ones, the eight differences being about where a word ends rather than which word is marked. But its own word errors cost more than that was worth: it read `pluto` as `piuto`, desynced the alignment against Pound, and duplicated a line so that `Pit` appeared to present P twice, inventing a breach of rule 4 that does not exist.
 
 Two of his tokens still resist placement, `sEa-jauZionda` and `uP-Other`. Neither is damage: they are two spine words each, joined by a hyphen he put between spine words that sit together with no wing between them. Pound has `sea` on page 21 and `jauzionda` on page 22, and `up-stairs` with `other` further on; neither hyphenated form occurs anywhere in the Cantos. Only `ritz-carlton` does, which is why rule 3 stands at one case rather than three.
 
