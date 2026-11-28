@@ -297,3 +297,22 @@ class TestAnalysis:
                  for _, w in cage.presentations(line)]
         reused = {k: v for k, v in collections.Counter(words).items() if v > 1}
         assert len(reused) > 30, "he reuses words across letters freely"
+
+    def test_the_slips_are_recorded_in_the_markup(self):
+        """Three words he printed that his own rule forbade."""
+        import trace as cage_trace
+        found = cage_trace.slips()
+        assert [w for w, *_ in found] == ["in", "bull-dog", "in"]
+        assert [c for _, c, *_ in found] == ["N", "U", "N"]
+        table = cage_trace.as_slips(found)
+        assert "pass it, print nothing" in table
+        assert table.count("|") >= 4 * (len(found) + 2)
+
+    def test_a_slip_is_not_guessed_from_the_source_walk(self):
+        """Matching a slip to a source word means matching "in" by spelling.
+
+        An earlier version did that and reported 152 slips where there are 3.
+        """
+        import trace as cage_trace
+        rows, _ = cage_trace.walk(30)
+        assert "SLIP" not in {verdict for *_, verdict, _ in rows}

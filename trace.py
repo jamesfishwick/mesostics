@@ -7,6 +7,11 @@ happened:
   SPINE     he marked it, and it presents a letter of the name
   BLOCKED   it carries one of the two letters in play, so the rule forbade
             printing it, and he read straight past
+A slip is a word he printed that one of these verdicts forbade. Those are
+listed separately at the end rather than as rows here, because a slip is a
+fact about his printed line and this walk is over the source: matching one to
+a source position means matching a word like "in" by spelling, and there are
+too many of those in a span to tell which he took.
   DECLINED  it could have presented the letter he was seeking, with a syllable
             he had not spent, and he walked past it anyway
   SPENT     it carries the letter he was seeking but its syllable was already
@@ -211,6 +216,41 @@ def summary(rows):
     return "\n".join(out)
 
 
+def slips():
+    """Words he printed that his own rule forbade.
+
+    Detected on his printed lines, not on the source walk: a slip is a fact
+    about what reached the page. Each row gives the word, the letter that
+    forbade it, and the two spine letters it sat between. There is nothing he
+    should have printed instead, because the rule only forbids; passing the
+    word and printing nothing was the whole of what it required.
+    """
+    import analysis
+
+    _, _, found = analysis.audit_wings()
+    out = []
+    for line, word, carried in found:
+        marks = [(i, c) for i, w in enumerate(line.split())
+                 for c in w if c.isupper()]
+        at = next((n for n, w in enumerate(line.split()) if w == word), None)
+        between = [c for i, c in marks if i < at][-1:] + [c for i, c in marks if i > at][:1]
+        out.append((word, carried, "".join(between) or "?", line))
+    return out
+
+
+def as_slips(rows):
+    preamble = ("Words he printed that his own rule forbade. The rule only "
+                "forbids, so what he should have used instead reads the same "
+                "every time: nothing, the word passed over.")
+    lines = ["", "## Slips", "", preamble, "",
+             "| printed | carries | between | required |",
+             "| --- | --- | --- | --- |"]
+    for word, carried, between, _ in rows:
+        a, b = (between + "--")[0], (between + "--")[1]
+        lines.append(f"| `{word}` | {carried} | {a} and {b} | pass it, print nothing |")
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     rows, wings = walk(n)
@@ -218,3 +258,7 @@ if __name__ == "__main__":
     print(f"Spine: {SPINE}.  Source: printed pages 3-152 of *The Cantos*.")
     print(as_markdown(rows, wings))
     print(summary(rows))
+    try:
+        print(as_slips(slips()))
+    except FileNotFoundError:
+        pass

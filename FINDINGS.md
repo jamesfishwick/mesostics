@@ -63,7 +63,9 @@ These rest on 50 decorated spans where rule 7 rests on 315 choices. Read them as
 
 ## Where he slipped
 
-Three times in 1,532 opportunities, all against rule 5.
+Three times in 1,532 opportunities, all against rule 5. `just trace` prints the table.
+
+The rule only forbids, so there is no column for what he should have used instead: passing the word and printing nothing was the whole of what it required.
 
 | rule | slip                                                                      |
 | ---- | ------------------------------------------------------------------------- |
