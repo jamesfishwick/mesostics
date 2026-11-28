@@ -16,6 +16,7 @@ wheels/
 corpus/node_modules/
 corpus/yarn.lock
 corpus/output_ocr.pdf
+corpus/output.png
 
 # Backup files
 *.bak
