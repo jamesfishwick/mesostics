@@ -4,17 +4,17 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 
 ## The rule set
 
-| # | rule                                                       | evidence                                                                | standing         |
-| - | ---------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------- |
-| 1 | Read the source once, forward, never returning             | his page references climb 2 to 781 with one backward step               | certain          |
-| 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                               | certain          |
-| 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R                       | certain          |
-| 4 | Never present a letter with a syllable already spent on it | 1021 presentations, no reuse                                            | certain          |
-| 5 | Between two spine letters, print no word carrying either   | 541 of 544 printed wing words                                           | certain, 3 slips |
-| 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                            | certain          |
-| 7 | Of the words that could present a letter, take one         | a draw made per letter                                                  | **modelled**     |
-| 8 | Of the words you may print beside it, print some           | a draw made per span                                                    | **modelled**     |
-| 9 | A Greek letter presents the Latin letter it transliterates | four times: `ἄΡχηγε` for R, `ϑΥγάτηρ` for U, `ἐΠι` for P, `ἐλϑΟν` for O | certain          |
+| # | rule                                                       | evidence                                                                                      | standing         |
+| - | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------- |
+| 1 | Read the source once, forward, never returning             | his page references climb 2 to 781 with one backward step                                     | certain          |
+| 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                                                     | certain          |
+| 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R                                             | certain          |
+| 4 | Never present a letter with a syllable already spent on it | 1021 presentations, no reuse                                                                  | certain          |
+| 5 | Between two spine letters, print no word carrying either   | 541 of 544 printed wing words                                                                 | certain, 3 slips |
+| 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                                                  | certain          |
+| 7 | Of the words that could present a letter, take one         | a draw made per letter                                                                        | **modelled**     |
+| 8 | Of the words you may print beside it, print some           | a draw made per span                                                                          | **modelled**     |
+| 9 | A Greek letter presents the Latin letter it transliterates | five times: `ἄΡχηγε` for R, `ϑΥγάτηρ` for U, `ἐΠι` for P, `ἐλϑΟν` for O, `ἐλληνίξοΝτας` for N | certain          |
 
 Rules 5 and the second half of 4 are the two he wrote down. The other seven are in the poem and not in his sentence.
 
