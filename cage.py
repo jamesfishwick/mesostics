@@ -264,7 +264,13 @@ _SPLIT = (("Schuh-", "macher", "Schuhmacher"),
 # where it stands: Pound's Italian "Che nominar e vergogna" arrives as
 # "nominal", which is a word of English and occurs elsewhere untouched.
 _IN_CONTEXT = (("Che", "nominal", "e", "nominar"),
-               ("Barre", "Massachusetts", "and", "Mass’chusetts"))
+               ("Barre", "Massachusetts", "and", "Mass’chusetts"),
+               ("blamed", "amencan", "cml", "american"),
+               ("my", "rum,", "That", "ruin,"),
+               ("as", "com", "was", "coin"),
+               ("of", "Spam", '"The', "Spain"),
+               ("Bresaan", "hons", "effaced,", "lions"),
+               ("securities", "A.", "securities),", "S.A."))
 
 
 def _restore_gaps(tail):
@@ -338,10 +344,12 @@ def presentations(line):
 # "jauzionda" on page 22, "up-stairs" and "other" are apart, and
 # "Ritz-Carlton" is one word of Pound's which "pseudo" precedes. Splitting
 # them is what lets each half be found where he read it.
+# Pound has "pseudo-Ritz-Carlton" as one word, and Cage marks E, Z and R on
+# it, so it is left whole: splitting it looks for a "pseudo" that is not
+# there. Rule 3 therefore has a word carrying three letters, not two.
 _JOINED = {
     "seajauzionda": ("sEa", "jauZionda"),
     "upother": ("uP", "Other"),
-    "pseudoritzcarlton": ("psEudo", "ritZ-caRlton"),
 }
 
 
