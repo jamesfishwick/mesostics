@@ -276,7 +276,8 @@ _IN_CONTEXT = (("Che", "nominal", "e", "nominar"),
                ("as", "com", "was", "coin"),
                ("of", "Spam", '"The', "Spain"),
                ("Bresaan", "hons", "effaced,", "lions"),
-               ("securities", "A.", "securities),", "S.A."))
+               ("securities", "A.", "securities),", "S.A."),
+               ("third", "seu", "Mat", "szu'"))
 
 
 def _in_context(text):
