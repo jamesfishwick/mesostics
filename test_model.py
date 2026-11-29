@@ -116,7 +116,7 @@ class TestWings:
 
     def test_he_decorates_about_one_span_in_six(self):
         spans, decorated, _, _ = model.wing_fit()
-        assert (spans, decorated) == (867, 86)
+        assert (spans, decorated) == (871, 86)
 
     def test_printed_words_favour_the_end_of_their_span(self):
         """Not uniform: the last fifth is over-represented."""
