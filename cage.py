@@ -264,6 +264,19 @@ def compare(reference=None):
     return rows
 
 
+def _climbs(token, previous):
+    """True when `token` continues the run of references `previous` is in.
+
+    He reads forward, so a reference never goes back more than the one
+    backward step his text makes. A number that would go backwards is one of
+    Pound's, not a page of him.
+    """
+    start = int(token.split("-")[0])
+    if previous == "?":
+        return True
+    return start >= int(str(previous).split("-")[0])
+
+
 def extract_from_pdf(pdf_path, infer=True):
     """Rebuild the full 233-line reference from a copy of the book.
 
@@ -304,11 +317,32 @@ def extract_from_pdf(pdf_path, infer=True):
         # Reading it off the scan turns some into letters -- 11 comes through
         # as n -- and inheriting the previous page would be worse than
         # admitting we do not know.
+        inherited = False
         reference = re.search(r"\s{3,}(\S{1,7})\s*$", stripped)
         if reference:
             token = reference.group(1)
-            page = token if re.fullmatch(r"\d+(?:-\d+)?", token) else "?"
-            stripped = stripped[:reference.start()]
+            remainder = stripped[:reference.start()].strip()
+            # The folio at the foot of his page is indented like a reference
+            # and is not one. Taking it set `page` to 109 for the whole piece,
+            # which then made every real reference look like a step backwards.
+            if remainder:
+                page = token if re.fullmatch(r"\d+(?:-\d+)?", token) else "?"
+            stripped = remainder
+        else:
+            # A long line leaves no wide gap, so 25 of his references arrive a
+            # single space from the last word and were read as part of the
+            # line: the page number counted as a wing word, and the line took
+            # the reference above it. Only a number that continues his climb
+            # is taken, which is what keeps an ordinary numeral in his text.
+            close = re.search(r"\s(\d{1,3}(?:-\d+)?)\s*$", stripped)
+            if close and _climbs(close.group(1), page):
+                page = close.group(1)
+                stripped = stripped[:close.start()]
+            else:
+                # No reference of its own, so it carries the one above. Marked
+                # rather than silently inherited: fine for any question about
+                # his text, wrong for any question about where he was reading.
+                inherited = True
         line = " ".join(stripped.split())
         line = corrections.get(line, line)
         if not is_spine_line(line):
@@ -321,7 +355,7 @@ def extract_from_pdf(pdf_path, infer=True):
             line = restore_capitals(line) if infer else None
             if not line:
                 continue
-        rows.append((page, line))
+        rows.append((f"~{page}" if inherited else page, line))
 
     os.makedirs(os.path.dirname(REFERENCE_PATH), exist_ok=True)
     with open(REFERENCE_PATH, "w", encoding="utf-8") as out:

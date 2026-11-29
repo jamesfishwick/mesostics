@@ -78,14 +78,14 @@ class TestReference:
         assert cage.load() == cage.CANTO_I
 
     def test_a_lost_margin_is_marked_and_a_read_one_is_not(self):
-        """24 lines carry the reference of the line above, so they are flagged.
+        """65 lines carry the reference of the line above, so they are flagged.
 
         His references are per line, not per pair, so a line without one has
         lost it to the scan. Fine for any question about his text, wrong for
         any question about which page of Pound he was on.
         """
         margins = [margin for margin, _ in cage.load()]
-        assert sum(not cage.reads_margin(m) for m in margins) == 24
+        assert sum(not cage.reads_margin(m) for m in margins) == 65
         assert cage.reads_margin("3-4") and not cage.reads_margin("~109")
         assert cage.page("~109") == 109 and cage.page("3-4") == 3
         assert cage.page("?") is None

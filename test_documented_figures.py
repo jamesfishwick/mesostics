@@ -169,6 +169,15 @@ class TestCageFigures:
         assert_claimed(f"{100 * forced / len(rows):.0f}%",
                        "the share the rule forces", "FINDINGS.md")
 
+    def test_the_wing_lengths(self):
+        """The 45-character limit is disproved by these three numbers."""
+        import analysis
+        lengths = sorted(analysis.wing_lengths())
+        assert_claimed(f"{len(lengths)} non-empty wings", "his wings", "FINDINGS.md")
+        assert_claimed(f"**{lengths[len(lengths) // 2]} characters**",
+                       "the median wing", "FINDINGS.md")
+        assert_claimed(f"**{lengths[-1]} characters**", "the longest wing", "FINDINGS.md")
+
     def test_agreement(self):
         import analysis
         compared, agreed, _ = analysis.agreement()

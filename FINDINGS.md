@@ -80,7 +80,7 @@ A slip is placed back in Pound by its line's whole spine sequence and not by the
 
 ## Two claims his text denies
 
-**A 45-character limit per wing.** The README takes it from two secondary sources and the generator applied it on every mode until this was measured. Against his own 499 non-empty wings:
+**A 45-character limit per wing.** The README takes it from two secondary sources and the generator applied it on every mode until this was measured. Against his own 481 non-empty wings:
 
 |               |                   |
 | ------------- | ----------------- |
