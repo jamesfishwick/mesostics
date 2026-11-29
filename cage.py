@@ -362,14 +362,17 @@ def presentations(line):
 # "jauzionda" on page 22, "up-stairs" and "other" are apart, and
 # "Ritz-Carlton" is one word of Pound's which "pseudo" precedes. Splitting
 # them is what lets each half be found where he read it.
-# Pound has "pseudo-Ritz-Carlton" as one word, and Cage marks E, Z and R on
-# it, so it is left whole: splitting it looks for a "pseudo" that is not
-# there. Rule 3 therefore has a word carrying three letters, not two.
 # "uP-Other" joins two of Pound's words, and the first of them is
 # "up-stairs": he keeps the "up" and his hyphen hides where it was cut.
+# Tokens where his hyphen joins words of Pound's rather than marking one.
+# Two of them keep only the head of a hyphenated word, so the whole word is
+# given here: "up-stairs" and "pseudo-Beardsley". "pseudo-Ritz-Carlton" is
+# not a phrase of Pound's at all -- he takes "pseudo" from Beardsley's page
+# and "Ritz-Carlton" from further on, and sets them together with a hyphen.
 _JOINED = {
     "seajauzionda": ("sEa", "jauZionda"),
     "upother": ("uP-stairs", "Other"),
+    "pseudoritzcarlton": ("psEudo-beardsley", "ritZ-caRlton"),
 }
 
 # The one word his own typesetting breaks across a line. He prints "bAck-"

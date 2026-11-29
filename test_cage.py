@@ -142,7 +142,7 @@ class TestAnalysis:
     def test_he_takes_the_first_admissible_word_just_over_half_the_time(self):
         import analysis
         compared, agreed, unalignable = analysis.agreement()
-        assert (compared, agreed, unalignable) == (1001, 454, 5)
+        assert (compared, agreed, unalignable) == (1003, 455, 2)
 
     @pytest.mark.parametrize("lines", [2, 4, 16, 30])
     def test_the_trace_accounts_for_every_word(self, lines):
@@ -258,7 +258,7 @@ class TestAnalysis:
         import analysis
         higher, lower, _, p = analysis.within_span_preference(
             analysis.source_capitalised)
-        assert (higher, lower) == (100, 177)
+        assert (higher, lower) == (101, 177)
         assert p < 0.017, "below the Bonferroni threshold for three tests"
 
     def test_the_lean_is_a_bias_not_a_rule(self):
@@ -266,7 +266,7 @@ class TestAnalysis:
         import analysis
         taken = analysis.cage_spine_words()
         caps = sum(analysis.source_capitalised(w) for w in taken)
-        assert (caps, len(taken)) == (254, 995)
+        assert (caps, len(taken)) == (256, 998)
 
     def test_pooling_across_spans_would_mislead(self):
         """More declined than taken, so a pooled count leans on the bigger group."""
