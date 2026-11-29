@@ -18,6 +18,8 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 
 Rule 1 looked for a long time as though it had one exception, a reference falling from 421 to 2. It is not an exception. Those seven lines are Italian, drawn from Cantos LXXII and LXXIII, which New Directions printed with their own pagination; he reads them where they sit and rejoins the main sequence at 425. Set that excursion aside and his references never once go back.
 
+That is his references. His words say the same, with three exceptions. Taking every line with two or more marks whose word is rare enough in Pound to be located without ambiguity, 106 of 109 have his marks in Pound's own order. The three that do not are margin 8, 622-623 and 665, and they are also three of the lines this implementation cannot place, because placing a line means placing its marks in order. A fourth of the same kind is margin 661, where he prints `ἀσφαλίΖειν` before `lock up &` and Pound prints it after. Whether he reordered, or our reading of those four lines has their words wrong, is open.
+
 Rules 5 and the second half of 4 are the two he wrote down. The other seven are in the poem and not in his sentence.
 
 ## What he stated
