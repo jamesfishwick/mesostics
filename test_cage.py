@@ -72,11 +72,23 @@ class TestReference:
                          for letter, _ in cage.presentations(line))
         assert marked == cage.SPINE
 
-    def test_load_reference_falls_back_without_an_extract(self, monkeypatch):
-        for name in ("TEXT_LAYER_PATH", "INFERRED_PATH", "REFERENCE_PATH"):
-            monkeypatch.setattr(cage, name, "/nonexistent/cantos.tsv")
-        assert cage.load_reference() == cage.CANTO_I
-        assert cage.load_structure() == cage.CANTO_I
+    def test_load_falls_back_without_the_poem(self, monkeypatch):
+        """Without his text, the one verified pair stands in for it."""
+        monkeypatch.setattr(cage, "POEM_PATH", "/nonexistent/poem.tsv")
+        assert cage.load() == cage.CANTO_I
+
+    def test_a_lost_margin_is_marked_and_a_read_one_is_not(self):
+        """24 lines carry the reference of the line above, so they are flagged.
+
+        His references are per line, not per pair, so a line without one has
+        lost it to the scan. Fine for any question about his text, wrong for
+        any question about which page of Pound he was on.
+        """
+        margins = [margin for margin, _ in cage.load()]
+        assert sum(not cage.reads_margin(m) for m in margins) == 24
+        assert cage.reads_margin("3-4") and not cage.reads_margin("~109")
+        assert cage.page("~109") == 109 and cage.page("3-4") == 3
+        assert cage.page("?") is None
 
 
 class TestAnalysis:
@@ -128,7 +140,7 @@ class TestAnalysis:
     def test_he_takes_the_first_admissible_word_just_over_half_the_time(self):
         import analysis
         compared, agreed, unalignable = analysis.agreement()
-        assert (compared, agreed, unalignable) == (315, 168, 4)
+        assert (compared, agreed, unalignable) == (333, 180, 7)
 
     @pytest.mark.parametrize("lines", [2, 4, 16, 30])
     def test_the_trace_accounts_for_every_word(self, lines):
@@ -148,7 +160,7 @@ class TestAnalysis:
         import trace as cage_trace
         rows, _ = cage_trace.walk(30)
         tied = sum(1 for *_, v, _ in rows if v == "TIED")
-        assert (len(rows), tied) == (11287, 79)
+        assert (len(rows), tied) == (11260, 79)
         assert 100 * (len(rows) - tied) / len(rows) > 99
 
     def test_a_tie_is_provenance_not_an_open_decision(self):
@@ -231,13 +243,13 @@ class TestAnalysis:
         import trace as cage_trace
         rows, _ = cage_trace.walk(30)
         counts = collections.Counter(v for *_, v, _ in rows)
-        assert (counts["DECLINED"], counts["SPENT"]) == (379, 26)
+        assert (counts["DECLINED"], counts["SPENT"]) == (316, 23)
 
     def test_he_leans_away_from_source_capitals(self):
         import analysis
         higher, lower, _, p = analysis.within_span_preference(
             analysis.source_capitalised)
-        assert (higher, lower) == (24, 56)
+        assert (higher, lower) == (25, 56)
         assert p < 0.017, "below the Bonferroni threshold for three tests"
 
     def test_the_lean_is_a_bias_not_a_rule(self):
@@ -245,18 +257,18 @@ class TestAnalysis:
         import analysis
         taken = analysis.cage_spine_words()
         caps = sum(analysis.source_capitalised(w) for w in taken)
-        assert (caps, len(taken)) == (84, 323)
+        assert (caps, len(taken)) == (89, 344)
 
     def test_pooling_across_spans_would_mislead(self):
-        """Four declined per taken, so a pooled count is dominated by the bigger group."""
+        """More declined than taken, so a pooled count leans on the bigger group."""
         import trace as cage_trace
         rows, _ = cage_trace.walk(200)
         declined = sum(1 for *_, v, _ in rows if v == "DECLINED")
         taken = sum(1 for *_, v, _ in rows if v == "SPINE")
-        assert declined > 2 * taken
+        assert declined > taken
 
     def test_walking_past_a_word_does_not_burn_it(self):
-        """README rule 4 once claimed the opposite. Cage refutes it ten times."""
+        """README rule 4 once claimed the opposite. Cage refutes it seven times."""
         import trace as cage_trace
         rows, _ = cage_trace.walk(200)
         seen, reused = {}, []
@@ -265,7 +277,7 @@ class TestAnalysis:
                 seen.setdefault(letter, set()).add(cage.bare(word))
             elif verdict == "SPINE" and cage.bare(word) in seen.get(letter, ()):
                 reused.append((letter, cage.bare(word)))
-        assert len(reused) == 10
+        assert len(reused) == 7
         assert ("R", "from") in reused
 
     def test_the_45_character_wing_limit_never_binds(self):
@@ -285,7 +297,7 @@ class TestAnalysis:
         """
         import collections
         pairs = [(letter, cage.bare(word))
-                 for _, line in cage.load_structure()
+                 for _, line in cage.load()
                  for letter, word in cage.presentations(line)]
         repeats = {k: v for k, v in collections.Counter(pairs).items() if v > 1}
         assert repeats == {}
@@ -297,7 +309,7 @@ class TestAnalysis:
     def test_a_word_may_present_different_letters(self):
         """Rule 4 is per letter, so the same word elsewhere is allowed."""
         import collections
-        words = [cage.bare(w) for _, line in cage.load_reference()
+        words = [cage.bare(w) for _, line in cage.load()
                  for _, w in cage.presentations(line)]
         reused = {k: v for k, v in collections.Counter(words).items() if v > 1}
         assert len(reused) > 30, "he reuses words across letters freely"
@@ -363,7 +375,7 @@ class TestAnalysis:
         assert counts["title"] == 1
         # 109 and 115 sit at the right margin and go with the references.
         assert counts["page number"] == 3
-        assert counts["spine line"] == len(cage.load_structure())
+        assert counts["spine line"] == len(cage.load())
         # One line he left unfinished, one he mis-marked. Both are his.
         assert counts["left over"] == 2
         assert sum(counts.values()) == 243

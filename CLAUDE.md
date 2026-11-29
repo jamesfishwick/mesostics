@@ -4,12 +4,12 @@ Notes that cost time to learn. Read them before touching the texts or the figure
 
 ## The texts, and which question each one answers
 
-| path                                                        | what it is                                                       | use it for                                                                                    |
-| ----------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `corpus/canto_i.txt`                                        | printed pages 3-5                                                | the generator's default source                                                                |
-| `corpus/cantos_pp3-152.txt`                                 | printed pages 3-152, Cantos I-XXX, from an Internet Archive scan | anything aligning Cage to Pound; it is committed because those cantos are out of US copyright |
-| `reference/cantos_full_djvu.txt`                            | the whole Cantos, a second and worse scan                        | spans past page 152; gitignored, measurement only, pages 153+ are still in copyright          |
-| `reference/by_text_layer.tsv`, `reference/by_inference.tsv` | Cage's own 222 lines, from `pdftotext` over his book             | his choices; gitignored, the 1982 book is in copyright                                        |
+| path                             | what it is                                                       | use it for                                                                                    |
+| -------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `corpus/canto_i.txt`             | printed pages 3-5                                                | the generator's default source                                                                |
+| `corpus/cantos_pp3-152.txt`      | printed pages 3-152, Cantos I-XXX, from an Internet Archive scan | anything aligning Cage to Pound; it is committed because those cantos are out of US copyright |
+| `reference/cantos_full_djvu.txt` | the whole Cantos, a second and worse scan                        | spans past page 152; gitignored, measurement only, pages 153+ are still in copyright          |
+| `reference/poem.tsv`             | Cage's poem, 231 of its 233 lines                                | his choices; gitignored, the 1982 book is in copyright                                        |
 
 **Say whose text you mean.** Three of these are Pound and two are Cage, and the word "scan" fits both, which has caused real confusion. Pound: one hand-typed fragment and two OCR texts from different Internet Archive copies. Cage: `pdftotext` over his book, and a 400 dpi tesseract pass (`load_second_reading`) kept for corroborating a line rather than for measurement.
 
@@ -32,6 +32,14 @@ Every scan and text layer here is this project's reading of printed pages. He wo
 ## The capitals are the spine, not a mystery
 
 He is spelling EZRA then POUND down the page, in order. When a reading loses a capital, the missing letter is determined by position and `cage.restore_capitals` puts it back where exactly one word in the gap can carry it. That is why one reading of his pages is enough and a second scan was dropped.
+
+## His poem is a text file, not a patch against a scan
+
+`reference/poem.tsv` is the poem: one line per row, the margin reference his book prints beside it, and a `~` where the scan lost that reference so the line carries the one above. It was built once and corrected against the printed book, and nothing at run time reads the PDF. An earlier design kept the corrections keyed on the raw OCR string, which would have stopped matching the moment anything about the extraction changed, and would have failed silently.
+
+## A forward walk needs a bound
+
+He reads forward through one text and his choices are dense: the median step from one to the next is 6 words and the 90th percentile is 185. Take the next occurrence of a spelling at any distance and a token like the `sa` of `s.A.` matches 14,000 words ahead, dragging the cursor past everything after it. `analysis.find_forward` caps the reach; without it one token cost 206 alignments.
 
 ## Placing one of his words back in Pound
 

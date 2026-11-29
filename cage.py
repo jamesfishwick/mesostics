@@ -41,8 +41,9 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 #
 # So questions about his own text are asked of the OCR reading, and questions
 # that align him to Pound are asked of the text layer.
-TEXT_LAYER_PATH = os.path.join(_HERE, "reference", "by_text_layer.tsv")
-INFERRED_PATH = os.path.join(_HERE, "reference", "by_inference.tsv")
+# His poem, one line per row, built once and then corrected against the
+# printed book. Everything at run time reads this and nothing reads the PDF.
+POEM_PATH = os.path.join(_HERE, "reference", "poem.tsv")
 OCR_PATH = os.path.join(_HERE, "reference", "by_ocr.tsv")
 
 # Lines read off the physical book, where no reading of this PDF can settle
@@ -330,42 +331,40 @@ def extract_from_pdf(pdf_path, infer=True):
 
 
 def _load(path):
+    """Rows of <reference>\t<line>, ignoring the file's comment header."""
     if not os.path.exists(path):
         return CANTO_I
     with open(path, encoding="utf-8") as source:
-        return [tuple(line.split("\t", 1)) for line in source.read().splitlines()]
+        return [tuple(line.split("\t", 1))
+                for line in source.read().splitlines()
+                if "\t" in line and not line.startswith("#")]
 
 
-def load_reference():
-    """His lines as the PDF's text layer gives them: good words, lost capitals.
+def load():
+    """His poem: 231 of its 233 lines, each with his reference into the Cantos.
 
-    This is the one to align against Pound, because a wrong word desyncs a
-    forward-only walk and the OCR reading has more of them.
+    This is a text file of the poem, not a patch against a scan. It was built
+    once by extract_from_pdf and then corrected against the printed book, and
+    nothing at run time depends on the PDF, the OCR or the particular
+    pdftotext that read it.
+
+    A margin beginning "~" is one the scan lost, so the line carries the
+    reference of the line above and `reads_margin` is False for it. Those 24
+    are fine for any question about his text and wrong for any question that
+    needs to know which page of Pound he was on.
     """
-    for path in (TEXT_LAYER_PATH, REFERENCE_PATH):
-        if os.path.exists(path):
-            return _load(path)
-    return CANTO_I
+    return _load(POEM_PATH)
 
 
-def load_structure():
-    """His lines with every capital present, for questions about his own text.
+def reads_margin(margin):
+    """True when that line's reference is his and not inherited from above."""
+    return not margin.startswith("~")
 
-    The words come from the PDF's text layer and the capitals it dropped are
-    put back by inference from the spine, so one reading serves both: 222
-    lines and 997 presentations where the raw layer gives 198 and 884.
 
-    A 400 dpi re-read of the pages was tried as a second opinion and dropped.
-    It recovered the same 222 lines and agreed on which word carries each
-    letter in 210 of 218 comparable ones, but its own word errors cost more
-    than that was worth: it read "pluto" as "piuto", desynced an alignment
-    against Pound, and duplicated a line so that "Pit" appeared to present P
-    twice, inventing a breach of rule 4 that does not exist.
-    """
-    for path in (INFERRED_PATH, REFERENCE_PATH):
-        if os.path.exists(path):
-            return _load(path)
-    return CANTO_I
+def page(margin):
+    """The printed page of the Cantos a margin reference points at, or None."""
+    digits = re.match(r"~?(\d+)", margin)
+    return int(digits.group(1)) if digits else None
 
 
 def load_second_reading():
@@ -373,9 +372,9 @@ def load_second_reading():
 
     Two readings of the same pages, taken by different means, make a claim
     about his text checkable. This one is not used for measurement: its word
-    errors desync an alignment against Pound, which is why `load_reference`
-    exists and why that experiment was dropped. What it is good for is
-    agreeing or disagreeing with the other reading about a particular line.
+    errors desync an alignment against Pound, which is why that experiment was
+    dropped. What it is good for is agreeing or disagreeing with the other
+    reading about a particular line.
 
     Returns [] where the file has not been built.
     """

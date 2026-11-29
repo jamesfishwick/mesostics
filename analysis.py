@@ -37,6 +37,23 @@ PP3_152 = cage.os.path.join(HERE, "corpus", "cantos_pp3-152.txt")
 PAGE_LIMIT = 152  # Cantos I-XXX, as far as the corpus reaches
 
 
+# How far ahead of the cursor his next word may be found. He reads forward
+# through one text and his choices are dense: the median step between two of
+# them is 6 words and the 90th percentile is 185. A spelling that next occurs
+# thousands of words later is a different occurrence of the same word, not his
+# choice, and taking it drags the cursor past everything after it. One token,
+# the "sa" of "s.A.", did exactly that and cost 206 alignments.
+REACH = 2000
+
+
+def find_forward(words, wanted, letter, cursor):
+    """Where he took `wanted` next, or None when nothing plausible is there."""
+    stop = min(len(words), cursor + REACH)
+    return next((i for i in range(cursor, stop)
+                 if cage.bare(words[i]) == wanted and letter in words[i].upper()),
+                None)
+
+
 def corpus_words(path=None):
     with open(path or CANTO_I, encoding="utf-8") as text:
         return text.read().split()
@@ -50,7 +67,7 @@ def audit_wings(rows=None):
     "I did not permit the appearance of either letter between two of the name."
     Returns (obeying, violating, examples).
     """
-    rows = cage.load_structure() if rows is None else rows
+    rows = cage.load() if rows is None else rows
     ok, violations = 0, []
     for _, line in rows:
         words = line.split()
@@ -71,9 +88,13 @@ def audit_wings(rows=None):
 def cage_choices(limit=PAGE_LIMIT):
     """(letter, word) for every spine presentation Cage made up to `limit`."""
     out, page = [], 0
-    for ref, line in cage.load_reference():
-        if ref != "?":
-            page = int(ref.split("-")[0])
+    for ref, line in cage.load():
+        # A line whose own reference the scan lost carries the one above, so
+        # the cutoff treats it as sitting on the same page, which is where it
+        # is within a line or two.
+        number = cage.page(ref)
+        if number is not None:
+            page = number
         if page > limit:
             break
         out.extend((letter, cage.bare(word))
@@ -98,8 +119,7 @@ def agreement(words=None, target=None):
 
     poisoned = False
     for letter, wanted in target:
-        his = next((i for i in range(cursor, len(words))
-                    if cage.bare(words[i]) == wanted and letter in words[i].upper()), None)
+        his = find_forward(words, wanted, letter, cursor)
         if his is None:
             # The scan lost his word, so the cursor cannot advance past it and
             # the next comparison would be measured from too far back. Both
@@ -242,7 +262,7 @@ def wing_lengths(rows=None):
     Secondary sources give a 45-character limit per wing, and this project
     took it as a rule. His own text never approaches it.
     """
-    rows = cage.load_structure() if rows is None else rows
+    rows = cage.load() if rows is None else rows
     out = []
     for _, line in rows:
         tokens = line.split()

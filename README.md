@@ -113,9 +113,9 @@ Two, where there were five. `MINIMAL` and `RANDOM` guessed at Cage's sparseness 
 **CAGE** (the default) follows the procedure measured from his text. One span in six gets a wing at all, the count is mostly one or two words, and which word presents a letter is a draw rather than the first one that fits. Output over Canto I:
 
 ```
-wEnt bronZe; stRong, the nArrow
-UnwePt, “ElpenOr, oUtstripping ANd Down
-thE
+wEnt bronZe; stRong, prAised
+imPetuous Our hoUse uNwrapped crieD
+hurriEd
 ```
 
 Pass a seed for a different poem: `generate_mesostic(seed=5)`. The same seed always gives the same text.

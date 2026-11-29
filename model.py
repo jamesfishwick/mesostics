@@ -9,8 +9,8 @@ rate rather than a reason:
     3. For each letter, walk forward through the words carrying it whose
        syllable has not already been spent on that letter, and take one.
        How selective he is varies, and it is drawn afresh at every letter:
-       three times in four he takes a candidate at READING, otherwise at
-       CHOOSING, walking past five or six. The draw does not persist. It is
+       about half the time he takes a candidate at READING, otherwise at
+       CHOOSING, walking past two or three. The draw does not persist. It is
        not a mood he settles into for a stretch; each letter gets its own.
     4. Record its syllable; never present that letter with it again.
     5. Between two spine words, decide whether to print anything at all,
@@ -20,13 +20,13 @@ rate rather than a reason:
        the spine words, most of all those just before the next one.
     6. Recase so the mark is the only capital.
 
-Step 3 is the finding. Eight word features were tested against the 678
-candidates Cage declined and none separates them from the 319 he took, which
+Step 3 is the finding. Eight word features were tested against the
+candidates Cage declined and none separates them from the ones he took, which
 is what a process with no per-word reason looks like from outside.
 
-A single rate will not do. Fitted to his rank distribution it is destroyed by
-the tail, chi-square 26.1 on 6 degrees of freedom, p=0.0002. Two components
-fit at 6.6 on 5.
+A single rate will not do. Fitted to his rank distribution it is pulled apart
+by the tail, chi-square 12.9 on 5 degrees of freedom, p=0.024. Two components
+fit at 2.3 on 3.
 
 Two components are not two modes. A mode would persist, and his do not: a
 runs test on the sequence of choices puts the observed alternation within one
@@ -47,17 +47,21 @@ import collections
 import random
 
 import analysis
-import cage
 from syllables import extract_syllable_with_letter
 
 SPINE = "EZRAPOUND"
 
 # How selective he is, drawn afresh at each letter rather than held for a
 # stretch. Reading through, he takes the first thing that works; choosing, he
-# walks past five or six.
-READING = 0.60
-CHOOSING = 0.23
-P_READING = 0.75
+# walks past two or three.
+#
+# These are refitted whenever his text changes, and they move: reading eight
+# more of his lines off the printed book took the sample from 315 placements
+# to 333 and shifted them from 0.60, 0.23 and 0.75. Treat the shape as the
+# finding and these three numbers as the current best fit to it.
+READING = 0.72
+CHOOSING = 0.36
+P_READING = 0.49
 
 # The wings, fitted the same way and on far less data: 50 decorated spans.
 # Whether a span is decorated at all is drawn per span, and a runs test puts
@@ -104,9 +108,7 @@ def cage_ranks(words=None):
     index, cursor, ranks = {}, 0, []
     poisoned = False
     for letter, wanted in analysis.cage_choices():
-        his = next((i for i in range(cursor, len(words))
-                    if cage.bare(words[i]) == wanted
-                    and letter in words[i].upper()), None)
+        his = analysis.find_forward(words, wanted, letter, cursor)
         if his is None:
             # The scan lost this word. The cursor stays put, so the next rank
             # would be counted from hundreds of words too early: one lost word

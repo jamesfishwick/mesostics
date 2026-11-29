@@ -44,6 +44,7 @@ anything.
 
 import sys
 
+import analysis
 import cage
 from analysis import PP3_152, SPINE, cage_choices, corpus_words
 from syllables import extract_syllable_with_letter
@@ -70,7 +71,7 @@ def embeddings(allowed, printed):
 def printed_wings(limit_lines):
     """The words he printed in each wing, in order, one list per span."""
     out = []
-    for _, line in cage.load_reference()[:limit_lines]:
+    for _, line in cage.load()[:limit_lines]:
         tokens = line.split()
         marks = [i for i, w in enumerate(tokens) if any(c.isupper() for c in w)]
         out.append([cage.bare(w) for w in tokens[:marks[0]]])
@@ -91,9 +92,7 @@ def walk(limit_lines=4):
     out, index, cursor, previous = [], {}, 0, None
     for span, (letter, wanted) in enumerate(choices[:limit_lines * 5]):
         printed = wings[span] if span < len(wings) else []
-        position = next((i for i in range(cursor, len(words))
-                         if cage.bare(words[i]) == wanted
-                         and letter in words[i].upper()), None)
+        position = analysis.find_forward(words, wanted, letter, cursor)
         if position is None:
             # His word is not in the scan. Say so; do not drop the row.
             out.append((letter, -1, wanted, MISSING,
@@ -251,8 +250,6 @@ def slips():
     gitignored full text for the two past it. Returns
     (word, carried, between, source, permitted) per slip.
     """
-    import analysis
-
     _, _, found = analysis.audit_wings()
     texts = [("pages 3-152", analysis.corpus_words(analysis.PP3_152)),
              ("the full text", cage.full_pound() or [])]

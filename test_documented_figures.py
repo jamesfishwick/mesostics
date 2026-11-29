@@ -89,15 +89,15 @@ class TestCageFigures:
 
     def test_presentation_count(self):
         import cage
-        total = sum(len(cage.presentations(line)) for _, line in cage.load_reference())
+        total = sum(len(cage.presentations(line)) for _, line in cage.load())
         assert_claimed(f"{total}", "his spine presentations", "FINDINGS.md")
 
     def test_line_count(self):
         import cage
-        assert_claimed(f"{len(cage.load_reference())}", "his mesostic lines", "FINDINGS.md")
+        assert_claimed(f"{len(cage.load())}", "his mesostic lines", "FINDINGS.md")
         # How much of his poem we hold. It rises as lines are read off the
         # book, so the prose has to move with it.
-        assert_claimed(f"**{len(cage.load_structure())} of the 233**",
+        assert_claimed(f"**{len(cage.load())} of the 233**",
                        "how much of his poem we hold", "FINDINGS.md")
 
     def test_slip_alternatives(self):
@@ -138,7 +138,7 @@ class TestCageFigures:
         agreed = 100 * sum(n for _, _, n in blocks) / len(clean)
         assert_claimed(f"**{agreed:.1f}%**", "the two scans agreeing", "FINDINGS.md")
 
-        his = [cage.bare(w) for _, line in cage.load_reference()
+        his = [cage.bare(w) for _, line in cage.load()
                for _, w in cage.presentations(line)]
         vocabulary = set(scan)
         found = 100 * sum(w in vocabulary for w in his) / len(his)

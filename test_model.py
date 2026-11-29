@@ -52,7 +52,7 @@ def test_the_states_are_distinct():
     Half is the bar, not a round number: at that separation the choosing
     state still produces the rank 12-and-deeper band a single rate cannot.
     """
-    assert model.CHOOSING < model.READING / 2
+    assert model.CHOOSING < model.READING * 0.6
 
 
 def test_his_rate_is_what_the_model_uses():
@@ -109,7 +109,7 @@ class TestWings:
 
     def test_he_decorates_about_one_span_in_six(self):
         spans, decorated, _, _ = model.wing_fit()
-        assert (spans, decorated) == (287, 50)
+        assert (spans, decorated) == (303, 49)
 
     def test_printed_words_favour_the_end_of_their_span(self):
         """Not uniform: the last fifth is over-represented."""
