@@ -20,7 +20,7 @@ Rules 5 and the second half of 4 are the two he wrote down. The other seven are 
 
 ## What he stated
 
-Two sentences, page 109:
+Two sentences, in a six-line note on page 109. He does not claim the method as his own: it is "the rule given me by Louis Mink", and he had already used it in _Writing for the Third and Fourth Time through Finnegans Wake_.
 
 > I did not permit the appearance of either letter between two of the name.
 

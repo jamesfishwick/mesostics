@@ -5,6 +5,7 @@ is worth a regression guard. The POUND line is the open problem.
 """
 
 import collections
+import os
 
 import pytest
 
@@ -309,6 +310,63 @@ class TestAnalysis:
         assert [c for _, c, *_ in found] == ["N", "U", "N"]
         table = cage_trace.as_slips(found)
         assert table.count("|") >= 5 * (len(found) + 2)
+
+    def test_every_line_on_his_pages_is_accounted_for(self):
+        """No line of his is unexplained: each is one of five things.
+
+        The poem's length was recorded here as 363 until the pages were
+        counted, because the extraction sliced the book from his title to the
+        next titled section and swept in the piece printed after his.
+        Counting the buckets is what caught it, so the buckets are what this
+        asserts.
+        """
+        import re
+        import subprocess
+        pdf = os.path.expanduser("~/Downloads/Cage_John_X_Writings_78-82.pdf")
+        if not os.path.exists(pdf):
+            pytest.skip("needs a copy of X: Writings '79-'82")
+        text = subprocess.run(
+            ["pdftotext", "-layout", "-f", "115", "-l", "121", pdf, "-"],
+            check=True, capture_output=True, text=True).stdout
+
+        corrections = {}
+        if os.path.exists(cage.CORRECTIONS_PATH):
+            with open(cage.CORRECTIONS_PATH, encoding="utf-8") as source:
+                corrections = dict(
+                    row.split("\t", 1) for row in source.read().splitlines()
+                    if "\t" in row and not row.startswith("#"))
+
+        headnote = ("To write", "which I", "Finnegans", "between two",
+                    "negans Wake", "the name and")
+        counts = collections.Counter()
+        for raw in text.split("\n"):
+            line = raw.rstrip()
+            margin = re.search(r"\s{3,}(\S{1,7})\s*$", line)
+            if margin:
+                line = line[:margin.start()]
+            line = " ".join(line.split())
+            if not line:
+                continue
+            line = corrections.get(line, line)
+            if line.startswith(headnote):
+                counts["headnote"] += 1
+            elif line.startswith("W R I"):
+                counts["title"] += 1
+            elif re.fullmatch(r"\d{3}|no", line):
+                counts["page number"] += 1
+            elif cage.is_spine_line(line) or cage.restore_capitals(line):
+                counts["spine line"] += 1
+            else:
+                counts["left over"] += 1
+
+        assert counts["headnote"] == 6, "his prose note runs to six lines"
+        assert counts["title"] == 1
+        # 109 and 115 sit at the right margin and go with the references.
+        assert counts["page number"] == 3
+        assert counts["spine line"] == len(cage.load_structure())
+        # One line he left unfinished, one he mis-marked. Both are his.
+        assert counts["left over"] == 2
+        assert sum(counts.values()) == 243
 
     def test_two_readings_of_his_pages_agree_about_the_slips(self):
         """A breach of his own rule is the kind of claim that wants a witness.
