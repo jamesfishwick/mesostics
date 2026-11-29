@@ -43,6 +43,16 @@ import bisect
 SLACK = 12
 
 
+def carries(word, letter):
+    """True when `word` presents `letter`, Greek or Latin.
+
+    Testing the raw characters misses Pound's Greek: the Latin Z is not in
+    "Ζεῦ", though the zeta is exactly what Cage marked there. bare() already
+    romanizes, so the test runs on that.
+    """
+    return letter.lower() in cage.bare(word)
+
+
 def folios(words):
     """Where each printed page starts, read off the page numbers in the text.
 
@@ -118,7 +128,7 @@ def place(words=None, choices=None, refs=None):
     for n, (letter, wanted) in enumerate(choices):
         low, high = window(cage.page(refs[n]))
         pairs += [(n, i) for i in seen.get(wanted, ())
-                  if low <= i <= high and letter in words[i].upper()]
+                  if low <= i <= high and carries(words[i], letter)]
 
     # Longest run climbing in position, choices taken in order. Positions
     # within one choice descend so that only one of them can be used.
@@ -206,7 +216,7 @@ def agreement(words=None, target=None):
         letter = cage_choices()[n][0] if target is None else target[n][0]
         admissible = [
             i for i in range(cursor, at + 1)
-            if letter in words[i].upper()
+            if carries(words[i], letter)
             and extract_syllable_with_letter(words[i], letter)
             not in index.get(letter, [])
         ]
@@ -237,7 +247,7 @@ def oracle_walk(words=None, target=None):
     for letter, wanted in zip(itertools.cycle(SPINE), target):
         candidates = [
             (i, cage.bare(words[i])) for i in range(cursor, len(words))
-            if letter in words[i].upper()
+            if carries(words[i], letter)
             and extract_syllable_with_letter(words[i], letter) not in index.get(letter, [])
         ]
         if not candidates:
@@ -264,7 +274,7 @@ def candidate_ranks(words=None):
     for letter, chosen in zip(SPINE, CAGE_CANTO_I):
         candidates = [
             (i, cage.bare(words[i])) for i in range(cursor, len(words))
-            if letter in words[i].upper()
+            if carries(words[i], letter)
             and extract_syllable_with_letter(words[i], letter) not in index.get(letter, [])
         ]
         rank = next((n for n, (_, w) in enumerate(candidates, 1) if w == chosen), None)

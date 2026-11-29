@@ -108,8 +108,8 @@ def walk(limit_lines=4):
         span_rows, allowed = [], []
         for i in range(cursor, position):
             word = words[i]
-            carried = sorted(set(word.upper()) & forbidden)
-            if letter in word.upper():
+            carried = sorted(c for c in forbidden if analysis.carries(word, c))
+            if analysis.carries(word, letter):
                 # It could have presented the letter. Say whether his own rule
                 # stopped him or he simply did not take it: this is the only
                 # column where his choice is visible.

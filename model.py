@@ -87,7 +87,7 @@ def walk_spine(words, letters=319, seed=None):
         accept = READING if rng.random() < P_READING else CHOOSING
         rank = 0
         for i in range(cursor, len(words)):
-            if letter not in words[i].upper():
+            if not analysis.carries(words[i], letter):
                 continue
             syllable = extract_syllable_with_letter(words[i], letter)
             if syllable in index.get(letter, []):
@@ -121,7 +121,7 @@ def cage_ranks(words=None):
         letter = choices[n][0]
         available = [
             i for i in range(cursor, at + 1)
-            if letter in words[i].upper()
+            if analysis.carries(words[i], letter)
             and extract_syllable_with_letter(words[i], letter)
             not in index.get(letter, [])
         ]
