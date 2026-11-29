@@ -142,7 +142,7 @@ class TestAnalysis:
     def test_he_takes_the_first_admissible_word_just_over_half_the_time(self):
         import analysis
         compared, agreed, unalignable = analysis.agreement()
-        assert (compared, agreed, unalignable) == (999, 449, 9)
+        assert (compared, agreed, unalignable) == (1000, 450, 7)
 
     @pytest.mark.parametrize("lines", [2, 4, 16, 30])
     def test_the_trace_accounts_for_every_word(self, lines):
@@ -162,7 +162,7 @@ class TestAnalysis:
         import trace as cage_trace
         rows, _ = cage_trace.walk(30)
         tied = sum(1 for *_, v, _ in rows if v == "TIED")
-        assert (len(rows), tied) == (11258, 64)
+        assert (len(rows), tied) == (11257, 64)
         assert 100 * (len(rows) - tied) / len(rows) > 99
 
     def test_a_tie_is_provenance_not_an_open_decision(self):
@@ -179,12 +179,19 @@ class TestAnalysis:
             assert mine + passed == same, "the counts either side must add up"
 
     def test_an_unfindable_word_is_reported_not_dropped(self):
-        """Silently skipping a row would make the totals a lie."""
+        """Silently skipping a row would make the totals a lie.
+
+        Nothing in the first thirty lines is unplaceable any more, so this
+        checks the reporting rather than any particular casualty: a row the
+        walk cannot place carries MISSING and a position of -1, and the
+        markup therefore accounts for every mark it was given.
+        """
         import trace as cage_trace
         rows, _ = cage_trace.walk(30)
         missing = [r for r in rows if r[3] == "MISSING"]
-        assert missing, "the eight OCR variants must show up somewhere"
         assert all(r[1] == -1 for r in missing)
+        marks = sum(1 for r in rows if r[3] in ("SPINE", "MISSING"))
+        assert marks == len(cage_trace.cage_choices()[:30 * 5])
 
     @pytest.mark.parametrize("lines", [2, 4, 30])
     def test_the_trace_renders_as_a_table(self, lines):
@@ -259,7 +266,7 @@ class TestAnalysis:
         import analysis
         taken = analysis.cage_spine_words()
         caps = sum(analysis.source_capitalised(w) for w in taken)
-        assert (caps, len(taken)) == (251, 991)
+        assert (caps, len(taken)) == (252, 993)
 
     def test_pooling_across_spans_would_mislead(self):
         """More declined than taken, so a pooled count leans on the bigger group."""

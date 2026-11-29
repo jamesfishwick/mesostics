@@ -34,7 +34,7 @@ The first governs the page, not the reading. He walks past forbidden words witho
 
 ## Rule 7, which word presents a letter
 
-Drawn afresh at every letter. About half the time he takes a candidate at 0.65; otherwise at 0.3, walking past three or four. These three numbers are fitted to all 954 of his measurable choices; fitted to the 315 that fall inside the committed pages they came out at 0.60, 0.23 and 0.75. The shape is the finding, not the parameters.
+Drawn afresh at every letter. About half the time he takes a candidate at 0.65; otherwise at 0.3, walking past three or four. These three numbers are fitted to all 957 of his measurable choices; fitted to the 315 that fall inside the committed pages they came out at 0.60, 0.23 and 0.75. The shape is the finding, not the parameters.
 
 | rank of his choice | the rule | Cage  |
 | ------------------ | -------- | ----- |
@@ -49,11 +49,11 @@ Two components are not two moods. A mood persists, and a runs test over his whol
 
 Whatever sets his selectiveness is consulted once per letter and forgotten, which is a procedure rather than a temperament, and chance operations were his practice for thirty years before this piece. The measurement gives the shape of the draw and not the procedure behind it.
 
-No property of the words separates the 2227 candidates he declined from the 991 he took. A rate explains a distribution and never an instance: asking why he took one word rather than another is asking which atom decays next.
+No property of the words separates the 2223 candidates he declined from the 993 he took. A rate explains a distribution and never an instance: asking why he took one word rather than another is asking which atom decays next.
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 
-One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 179 spans of 281, p=0.0000 It is not a rule. 251 of his 991 choices are capitalised in Pound, `Pluto` among them.
+One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 179 spans of 281, p=0.0000 It is not a rule. 252 of his 993 choices are capitalised in Pound, `Pluto` among them.
 
 ## Where he slipped
 
@@ -91,11 +91,11 @@ It never binds. Reading it as a rule gets his practice backwards: what needs exp
 
 | verdict  | meaning                                                          | words |
 | -------- | ---------------------------------------------------------------- | ----- |
-| SPINE    | he marked it, and it presents a letter                           | 149   |
+| SPINE    | he marked it, and it presents a letter                           | 150   |
 | DECLINED | it could have presented the letter sought, and he walked past it | 354   |
 | SPENT    | it carries the letter sought, but that syllable was used         | 63    |
-| BLOCKED  | it carries one of the two letters in play                        | 4,241 |
-| PASSED   | the rule allowed it as a wing and he did not print it            | 6,357 |
+| BLOCKED  | it carries one of the two letters in play                        | 4,250 |
+| PASSED   | the rule allowed it as a wing and he did not print it            | 6,347 |
 | PRINTED  | the rule allowed it as a wing and he printed it                  | 29    |
 | TIED     | the span holds several spelt alike, one of which he printed      | 64    |
 
@@ -111,7 +111,7 @@ DECLINED is the column that matters. His stated rules forbade none of those 354 
 
 ## The texts
 
-`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **999** of his 1040 spine choices, and of those this implementation would pick his word **449 (45%)** of the time, measured with the cursor anchored to his position at each step.
+`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **1000** of his 1040 spine choices, and of those this implementation would pick his word **450 (45%)** of the time, measured with the cursor anchored to his position at each step.
 
 The whole of it is on disk as `reference/cantos_full_djvu.txt`, outside version control because pages 153 onward are still in copyright. It is a second scan and a worse one. Over printed pages 3 to 152, where both texts cover the same words, the two agree on **95.9%** of them, and **94.2%** of the 1040 words Cage took can be found in it anywhere, which the corrections below take to 100.0%.0%. Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`: a standalone `m` occurs **69** times per 10,000 words where the cleaner text has none in 28,365, and `in` is short by about as much. That is why one word is dropped from a slip's alternatives, and it is the only repair this project makes to either text.
 

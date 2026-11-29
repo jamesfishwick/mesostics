@@ -228,19 +228,16 @@ def build_cantos(corpus):
             tail = tail[:at] + italian + tail[at:]
     # Words this reading broke in two, either across a line or on a stray
     # character. The pair is unique, so joining it cannot touch anything else.
-    for before, word, after, whole in _IN_CONTEXT:
-        at = next((i for i in range(1, len(tail) - 1)
-                   if tail[i] == word and tail[i - 1] == before
-                   and tail[i + 1] == after), None)
-        if at is not None:
-            tail[at] = whole
     for first, second, whole in _SPLIT:
         at = next((i for i in range(len(tail) - 1)
                    if tail[i] == first and tail[i + 1] == second), None)
         if at is not None:
             tail[at:at + 2] = [whole]
     tail = _restore_gaps(tail)
-    out = list(corpus) + tail
+    # The context repairs run over the whole text, not just the stretch past
+    # the committed pages: "(S.A. securities)" loses its "(S." on page 55,
+    # which is inside them.
+    out = _in_context(list(corpus) + tail)
     os.makedirs(os.path.dirname(CANTOS_PATH), exist_ok=True)
     with open(CANTOS_PATH, "w", encoding="utf-8") as text:
         text.write(" ".join(out))
@@ -271,6 +268,17 @@ _IN_CONTEXT = (("Che", "nominal", "e", "nominar"),
                ("of", "Spam", '"The', "Spain"),
                ("Bresaan", "hons", "effaced,", "lions"),
                ("securities", "A.", "securities),", "S.A."))
+
+
+def _in_context(text):
+    """Mend words that are another real word, so only their setting names them."""
+    for before, word, after, whole in _IN_CONTEXT:
+        at = next((i for i in range(1, len(text) - 1)
+                   if text[i] == word and text[i - 1] == before
+                   and text[i + 1] == after), None)
+        if at is not None:
+            text[at] = whole
+    return text
 
 
 def _restore_gaps(tail):
@@ -334,7 +342,8 @@ def presentations(line):
     did.
     """
     return [(_romanize(char).upper()[0], part)
-            for word in line.split()
+            for raw in line.split()
+            for word in (_BROKEN.get(raw, raw),)
             for part in _JOINED.get(bare(word), (word,))
             for char in _as_printed(part) if char.isupper()]
 
@@ -351,6 +360,11 @@ _JOINED = {
     "seajauzionda": ("sEa", "jauZionda"),
     "upother": ("uP", "Other"),
 }
+
+# The one word his own typesetting breaks across a line. He prints "bAck-"
+# at the end of margin 64 and Pound's word is "back-scratchers", so the
+# fragment matches nothing until it is completed.
+_BROKEN = {"bAck-": "bAck-scratchers"}
 
 
 def _subsequence(short, long):
