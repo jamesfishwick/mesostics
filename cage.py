@@ -58,6 +58,18 @@ CORRECTIONS_PATH = os.path.join(_HERE, "reference", "corrections.tsv")
 # sits in the gitignored reference directory and is used for measurement only.
 FULL_POUND_PATH = os.path.join(_HERE, "reference", "cantos_full_djvu.txt")
 
+# The same Internet Archive item read from its PDF rather than its djvu
+# text. It runs 4,600 words longer and holds 45 of the words Cage took that
+# the djvu lost, the Padraic Colum passage on page 503 among them, so it is
+# the better reading of his vocabulary.
+#
+# It is not used. Built on, the alignment falls from 974 of his choices
+# placed to 743, and why is not yet known: the folios read out of it
+# correctly, 551 of them across the same page range. Until that is
+# understood the djvu reading measures better, and this one is a known
+# improvement waiting on a diagnosis rather than a source to prefer.
+PDF_POUND_PATH = os.path.join(_HERE, "reference", "cantos_from_pdf.txt")
+
 # The Cantos as this project corrects them: the committed pages, then the
 # djvu text beyond them with the repairs that measurement supports. Built
 # once by build_cantos(); everything reads this and nothing re-derives it.
@@ -196,8 +208,12 @@ def build_cantos(corpus):
             fixes = dict(r.split("\t", 1) for r in rows.read().splitlines()
                          if "\t" in r and not r.startswith("#"))
     tail = [fixes.get(w, _mend(w, lexicon)) for w in scan[join + 3:]]
-    # The Italian cantos go back where they belong, before the Pisan ones.
-    if os.path.exists(ITALIAN_PATH):
+    # The Italian cantos go back where they belong, before the Pisan ones --
+    # unless the base already carries them, as the PDF reading does, since
+    # that is where they were taken from. Splicing them twice puts the same
+    # words in the text in two places and no monotonic placement survives it.
+    already = any(bare(w) == "spieghi" for w in tail)
+    if not already and os.path.exists(ITALIAN_PATH):
         with open(ITALIAN_PATH, encoding="utf-8") as text:
             italian = text.read().split()
         at = next((i for i in range(len(tail) - 1)
@@ -228,7 +244,8 @@ _REPAIRS = (("m", "in"), ("tn", "in"))
 
 # Words this reading split in two. Each pair occurs once.
 _SPLIT = (("Schuh-", "macher", "Schuhmacher"),
-          ("9", "cophancy)", "sycophancy)"))
+          ("9", "cophancy)", "sycophancy)"),
+          ("Par", "gent", "l’argent"))
 
 # A word this reading broke into another real word, so it can only be mended
 # where it stands: Pound's Italian "Che nominar e vergogna" arrives as
