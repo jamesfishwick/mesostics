@@ -105,19 +105,22 @@ def walk_spine(words, letters=319, seed=None):
 
 # CONJECTURE, and the one place this file assumes something about him.
 #
-# Where his reference jumps further than this, the first choice of the next
-# line has every usable word on the skipped pages in front of it, and the
-# rank counts them as though he had weighed each. The reading taken here is
-# that he had not -- that he wrote nothing from those pages rather than
-# declining every word on them. What supports it: his poem takes 1,040 words
-# from 139,962, so he cannot have worked every page, and at the worst of
-# these he passed a "French" near page 380 and took another near 421.
+# When a line opens this far past his previous choice, the rank counts every
+# usable word in the gap as though he had weighed each. The reading taken
+# here is that he had not: that he wrote nothing from that stretch rather
+# than declining all of it. What supports it is that his poem takes 1,040
+# words from 139,962, so he cannot have worked every page; at the widest of
+# these he passed a "French" and took another 6,053 words later.
 #
-# It cannot be proved. He may have read them and wanted none. The cost of
-# assuming it is small and visible: 9 ranks of 927 are dropped, the
-# first-match rate moves from 46.1% to 46.2%, and the deepest rank falls
-# from 1,933 to 234. Set SKIPPED high to measure the other way.
-SKIPPED = 10
+# It cannot be proved. He may have read the stretch and wanted none of it.
+# The cost is small and visible: 3 ranks of 927 are dropped, the first-match
+# rate moves from 46.1% to 46.2%, and the deepest rank falls from 1,933 to
+# 234. Set OPENING high to measure the other way.
+#
+# It is measured in words, from the placement, because measuring it in pages
+# needs a reference for the line before -- and 5 of the 9 ranks the page
+# version dropped had none, including the widest.
+OPENING = 1000
 
 
 def cage_ranks(words=None):
@@ -129,13 +132,11 @@ def cage_ranks(words=None):
     then counts from thousands of words too early.
     """
     words = analysis.pound() if words is None else words
-    choices, refs, opens = [], [], []
-    for ref, line in cage.load():
+    choices, opens = [], []
+    for _, line in cage.load():
         for k, (letter, word) in enumerate(cage.presentations(line)):
             choices.append((letter, cage.bare(word)))
-            refs.append(ref)
             opens.append(k == 0)
-    pages = [cage.page(ref) for ref in refs]
 
     index, cursor, ranks = {}, 0, []
     for n, at in analysis.place(words):
@@ -146,11 +147,8 @@ def cage_ranks(words=None):
             and extract_syllable_with_letter(words[i], letter)
             not in index.get(letter, [])
         ]
-        if at in available:
-            before = next((pages[m] for m in range(n - 1, -1, -1)
-                           if refs[m] != refs[n]), pages[n])
-            if not (opens[n] and pages[n] - before > SKIPPED):
-                ranks.append(available.index(at) + 1)
+        if at in available and not (opens[n] and at - cursor > OPENING):
+            ranks.append(available.index(at) + 1)
         index.setdefault(letter, []).append(
             extract_syllable_with_letter(words[at], letter))
         cursor = at + 1
