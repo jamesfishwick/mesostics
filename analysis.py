@@ -124,8 +124,22 @@ def place(words=None, choices=None, refs=None):
         high = bisect.bisect_right(numbers, page + SLACK)
         return 0, spots[high] if high < len(spots) else len(words)
 
+    # A word may carry two marks -- Pound's "Ritz-Carlton" presents Z and R --
+    # and then both sit at one position. The chain climbs strictly, so it can
+    # never hold both; they are placed once and expanded afterwards.
+    twinned = {}
+    first_of = []
+    for n, (letter, wanted) in enumerate(choices):
+        if n and wanted == choices[n - 1][1] and refs[n] == refs[n - 1]:
+            twinned.setdefault(first_of[-1], []).append(n)
+            first_of.append(first_of[-1])
+        else:
+            first_of.append(n)
+
     pairs = []
     for n, (letter, wanted) in enumerate(choices):
+        if first_of[n] != n:
+            continue
         low, high = window(cage.page(refs[n]))
         pairs += [(n, i) for i in seen.get(wanted, ())
                   if low <= i <= high and carries(words[i], letter)]
@@ -149,7 +163,10 @@ def place(words=None, choices=None, refs=None):
         chain.append(pairs[k])
         k = back[k]
     chain.reverse()
-    return chain
+    out = list(chain)
+    for n, at in chain:
+        out += [(m, at) for m in twinned.get(n, ())]
+    return sorted(out)
 
 
 def pound():
