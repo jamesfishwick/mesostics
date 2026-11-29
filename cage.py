@@ -63,11 +63,17 @@ FULL_POUND_PATH = os.path.join(_HERE, "reference", "cantos_full_djvu.txt")
 # the djvu lost, the Padraic Colum passage on page 503 among them, so it is
 # the better reading of his vocabulary.
 #
-# It is not used. Built on, the alignment falls from 974 of his choices
-# placed to 743, and why is not yet known: the folios read out of it
-# correctly, 551 of them across the same page range. Until that is
-# understood the djvu reading measures better, and this one is a known
-# improvement waiting on a diagnosis rather than a source to prefer.
+# It is not used, and the reason is now measured rather than open. Its
+# folios climb cleanly -- 551 of them, median step one page -- but they do
+# not sit where Cage's references say. Taking every mark whose word occurs
+# once, the djvu's page map agrees with his references at a median offset of
+# 0; the PDF's is +20, split between +1 and +20 rather than spread, so part
+# of that text is labelled right and part is twenty pages adrift.
+#
+# That is why building on it places more marks and places them worse: 1,015
+# against 1,008, with the median page error going from 0 to 12 and the share
+# within two pages from 86% to 43%. Correcting the offset would make this the
+# better source, since it holds 45 of his words the djvu lost.
 PDF_POUND_PATH = os.path.join(_HERE, "reference", "cantos_from_pdf.txt")
 
 # The Cantos as this project corrects them: the committed pages, then the
