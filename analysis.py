@@ -169,6 +169,32 @@ def place(words=None, choices=None, refs=None):
     return sorted(out)
 
 
+def unreadable(words=None):
+    """Words past the committed pages that no reading of the book vouches for.
+
+    A word counts as unreadable when the lexicon does not have it, the
+    hand-checked pages do not have it, and the other reading of the book does
+    not have it anywhere either. The last test is the one that matters: it
+    separates a misreading from a word that is merely unusual. Talleyrand,
+    Tching and scudi are in no dictionary and survive in both readings, so
+    they are the book; "penplum" is in neither and in one reading only, so it
+    belongs to the reading that made it.
+
+    Returns (unreadable, words examined).
+    """
+    import syllables
+
+    words = pound() if words is None else words
+    corpus = corpus_words(PP3_152)
+    known = set(syllables._cmu())
+    known |= {cage.bare(w) for w in corpus}
+    known |= {cage.bare(w) for _, line in cage.load() for w in line.split()}
+    known |= cage._other_words()
+    tail = words[len(corpus):]
+    bad = sum(1 for w in tail if cage.bare(w) and cage.bare(w) not in known)
+    return bad, len(tail)
+
+
 def pound():
     """The whole Cantos, corrected: see cage.build_cantos for how it is made."""
     if cage.os.path.exists(cage.CANTOS_PATH):

@@ -58,7 +58,7 @@ def test_the_states_are_distinct():
 def test_his_rate_is_what_the_model_uses():
     ranks = model.cage_ranks()
     first = collections.Counter(ranks)[1] / len(ranks)
-    assert abs(first - 0.473) < 0.01
+    assert abs(first - 0.472) < 0.01
 
 
 def test_a_lost_word_does_not_manufacture_a_deep_reach():
@@ -116,7 +116,7 @@ class TestWings:
 
     def test_he_decorates_about_one_span_in_six(self):
         spans, decorated, _, _ = model.wing_fit()
-        assert (spans, decorated) == (890, 86)
+        assert (spans, decorated) == (891, 86)
 
     def test_printed_words_favour_the_end_of_their_span(self):
         """Not uniform: the last fifth is over-represented."""

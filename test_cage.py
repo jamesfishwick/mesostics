@@ -142,7 +142,7 @@ class TestAnalysis:
     def test_he_takes_the_first_admissible_word_just_over_half_the_time(self):
         import analysis
         compared, agreed, unalignable = analysis.agreement()
-        assert (compared, agreed, unalignable) == (1004, 457, 1)
+        assert (compared, agreed, unalignable) == (1006, 459, 0)
 
     @pytest.mark.parametrize("lines", [2, 4, 16, 30])
     def test_the_trace_accounts_for_every_word(self, lines):
@@ -258,7 +258,7 @@ class TestAnalysis:
         import analysis
         higher, lower, _, p = analysis.within_span_preference(
             analysis.source_capitalised)
-        assert (higher, lower) == (101, 175)
+        assert (higher, lower) == (101, 176)
         assert p < 0.017, "below the Bonferroni threshold for three tests"
 
     def test_the_lean_is_a_bias_not_a_rule(self):
@@ -266,7 +266,7 @@ class TestAnalysis:
         import analysis
         taken = analysis.cage_spine_words()
         caps = sum(analysis.source_capitalised(w) for w in taken)
-        assert (caps, len(taken)) == (257, 999)
+        assert (caps, len(taken)) == (257, 1000)
 
     def test_pooling_across_spans_would_mislead(self):
         """More declined than taken, so a pooled count leans on the bigger group."""
@@ -277,7 +277,7 @@ class TestAnalysis:
         assert declined > taken
 
     def test_walking_past_a_word_does_not_burn_it(self):
-        """README rule 4 once claimed the opposite. Cage refutes it 20 times."""
+        """README rule 4 once claimed the opposite. Cage refutes it 19 times."""
         import trace as cage_trace
         rows, _ = cage_trace.walk(200)
         seen, reused = {}, []
@@ -286,7 +286,7 @@ class TestAnalysis:
                 seen.setdefault(letter, set()).add(cage.bare(word))
             elif verdict == "SPINE" and cage.bare(word) in seen.get(letter, ()):
                 reused.append((letter, cage.bare(word)))
-        assert len(reused) == 20
+        assert len(reused) == 19
         assert ("E", "paper") in reused
 
     def test_the_45_character_wing_limit_never_binds(self):

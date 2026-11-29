@@ -185,6 +185,21 @@ class TestCageFigures:
         assert_claimed(f"**{agreed} ({100 * agreed / compared:.0f}%)**", "where we match him",
                        "FINDINGS.md")
 
+    def test_the_scan_is_corrected(self):
+        """The repairs past page 152, measured before and after."""
+        import analysis
+        import cage
+
+        bad, total = analysis.unreadable()
+        was, before = analysis.unreadable(
+            cage.pound(analysis.corpus_words(analysis.PP3_152)))
+        assert (was, before) == (3147, 110023)
+        assert (bad, total) == (1361, 112019)
+        assert_claimed(f"**{was:,}** in {before:,}", "unreadable words before",
+                       "FINDINGS.md")
+        assert_claimed(f"**{bad:,}** in {total:,}", "unreadable words after",
+                       "FINDINGS.md")
+
     def test_oracle_walk(self):
         import analysis
         rows, agreed, deviations = analysis.oracle_walk()

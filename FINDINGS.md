@@ -34,7 +34,7 @@ The first governs the page, not the reading. He walks past forbidden words witho
 
 ## Rule 7, which word presents a letter
 
-Drawn afresh at every letter. About half the time he takes a candidate at 0.65; otherwise at 0.3, walking past three or four. These three numbers are fitted to all 965 of his measurable choices; fitted to the 315 that fall inside the committed pages they came out at 0.60, 0.23 and 0.75. The shape is the finding, not the parameters.
+Drawn afresh at every letter. About half the time he takes a candidate at 0.65; otherwise at 0.3, walking past three or four. These three numbers are fitted to all 967 of his measurable choices; fitted to the 315 that fall inside the committed pages they came out at 0.60, 0.23 and 0.75. The shape is the finding, not the parameters.
 
 | rank of his choice | the rule | Cage  |
 | ------------------ | -------- | ----- |
@@ -49,11 +49,11 @@ Two components are not two moods. A mood persists, and a runs test over his whol
 
 Whatever sets his selectiveness is consulted once per letter and forgotten, which is a procedure rather than a temperament, and chance operations were his practice for thirty years before this piece. The measurement gives the shape of the draw and not the procedure behind it.
 
-No property of the words separates the 1994 candidates he declined from the 999 he took. A rate explains a distribution and never an instance: asking why he took one word rather than another is asking which atom decays next.
+No property of the words separates the 1970 candidates he declined from the 1000 he took. A rate explains a distribution and never an instance: asking why he took one word rather than another is asking which atom decays next.
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 
-One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 175 spans of 276, p=0.0000 It is not a rule. 257 of his 999 choices are capitalised in Pound, `Pluto` among them.
+One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 176 spans of 277, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
 
 ## Where he slipped
 
@@ -83,7 +83,7 @@ A slip is placed back in Pound by its line's whole spine sequence and not by the
 
 It never binds. Reading it as a rule gets his practice backwards: what needs explaining is why he prints so little, not what stopped him printing more.
 
-**That walking past a word spends it.** An earlier version of the README said a word carrying the letter being sought could not be passed over and used later. He does it 20 times, `a`, `asked`, `che`, `desperate` among them. The index records what was used to present a letter, not what was seen.
+**That walking past a word spends it.** An earlier version of the README said a word carrying the letter being sought could not be passed over and used later. He does it 19 times, `a`, `asked`, `che`, `desperate` among them. The index records what was used to present a letter, not what was seen.
 
 ## Reading the markup
 
@@ -111,9 +111,9 @@ DECLINED is the column that matters. His stated rules forbade none of those 354 
 
 ## The texts
 
-`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **1004** of his 1040 spine choices, and of those this implementation would pick his word **457 (46%)** of the time, measured with the cursor anchored to his position at each step.
+`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **1006** of his 1040 spine choices, and of those this implementation would pick his word **459 (46%)** of the time, measured with the cursor anchored to his position at each step.
 
-The whole of it is on disk as `reference/cantos_full_djvu.txt`, outside version control because pages 153 onward are still in copyright. It is a second scan and a worse one. Over printed pages 3 to 152, where both texts cover the same words, the two agree on **95.9%** of them, and **94.5%** of the 1040 words Cage took can be found in it anywhere, which the corrections below take to 100.0%.0%. Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`: a standalone `m` occurs **69** times per 10,000 words where the cleaner text has none in 28,365, and `in` is short by about as much. That is why one word is dropped from a slip's alternatives, and it is the only repair this project makes to either text.
+The whole of it is on disk as `reference/cantos_full_djvu.txt`, outside version control because pages 153 onward are still in copyright. It is a second scan and a worse one. Over printed pages 3 to 152, where both texts cover the same words, the two agree on **95.9%** of them, and **94.5%** of the 1040 words Cage took can be found in it anywhere, which the corrections below take to 100%. Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`: a standalone `m` occurs **69** times per 10,000 words where the cleaner text has none in 28,365, and `in` is short by about as much. That is why one word is dropped from a slip's alternatives. It is not the only repair: see the section below.
 
 His own pages are read once, from a PDF of _X: Writings '79-'82_, which is the only source here for his lines; Pound's text is not read from one. That text layer gets the words right and loses capitals, and a capital is what marks the spine: one line arrives with the R of `secuRities` gone, so it spells EZA and is unusable. The spine supplies it. The letters are EZRA then POUND in order, so a line whose capitals read E, Z, A is missing an R and the R must fall between the word carrying the Z and the word carrying the A; where exactly one word there contains the letter, the mark is determined. That takes 207 lines to 231 and 927 presentations to 1040 without a second scan.
 
@@ -121,7 +121,19 @@ That is nearly all of him. His pages hold 243 lines of text: 6 of headnote, the 
 
 A 400 dpi re-read was tried as a second opinion and dropped. It recovered the same lines and agreed on which word carries each letter in 210 of 218 comparable ones, the eight differences being about where a word ends rather than which word is marked. But its own word errors cost more than that was worth: it read `pluto` as `piuto`, desynced the alignment against Pound, and duplicated a line so that `Pit` appeared to present P twice, inventing a breach of rule 4 that does not exist.
 
-10 of his words are still not in our Cantos, and 6 of those are Greek: Pound prints them in Greek script and every reading of the book we have renders Greek as rubble, so `ἀσφαλίΖειν` can never be matched. The others are `billyum`, `nemori`, `praecognita` and `voltage`. Three tokens that used to resist are now placed: `sEa-jauZionda`, `uP-Other` and `psEudo-ritZ-caRlton` are each two of Pound's words joined by a hyphen he put between spine words with no wing between them, and splitting them finds both halves where he read them. `ritZ-caRlton` is one word of Pound's carrying Z and R, which is why rule 3 stands at one case.
+Every one of his 1040 marks is now placed in Pound's text. The last to resist were all the same thing: a word he took occurs twice in the Cantos, and this reading mangles the second copy while leaving the first clean, so the only findable copy sat in the wrong part of the book and no forward walk could reach it. Six were Greek, which Pound prints in Greek script and no reading here renders, and they were typed back in from the page. Three more tokens that used to resist are now placed: `sEa-jauZionda`, `uP-Other` and `psEudo-ritZ-caRlton` are each two of Pound's words joined by a hyphen he put between spine words with no wing between them, and splitting them finds both halves where he read them. `ritZ-caRlton` is one word of Pound's carrying Z and R, which is why rule 3 stands at one case.
+
+## Correcting the scan
+
+Past printed page 152 the only text is the djvu reading, and it is poor. Three things correct it, in increasing order of what they assume.
+
+**What the other reading already has.** The djvu and the PDF are separate OCR passes over the same Internet Archive item, so a misreading belongs to the pass that made it, while a word that is merely unusual survives in both. That is the test used throughout, and it is what makes the rest safe: a word is unreadable when no lexicon has it, the hand-checked pages do not have it, and the other reading does not have it anywhere either. Talleyrand, Tching and scudi are in no dictionary and are in both readings, so they are the book; `penplum` is in neither and in one reading only, so it belongs to the reading that made it. Aligning the two on the words that occur exactly once in each, and letting the other reading supply what this one mangled, is the largest of the three. A replacement is taken only where the lexicon vouches for it, or where the two spellings collapse to one string under the confusions this type makes, which is what settles Pound's French, Italian and Latin, where no English lexicon can judge. Only the letters move, so a repair cannot quietly add a comma the page may not have.
+
+**What the type confuses.** The scan reads `ri` as `n`, reads `in` and `ni` and `rn` as `m`, reads `li` as `h`, and reads `ll` as a capital `U`. Putting those back wherever exactly one of them yields a known word corrects several hundred more. The direction is not symmetric: the scan runs letters together and never apart, so the fuller spelling is the printed one. Without that rule the pass "corrects" Bernouard to Bemouard. Three kinds of word are left alone however well a repair reads, because each produced real damage: a word set in capitals, which is one of Pound's transliterations or a roman numeral rather than English, so KIEN does not become KREN; a word of three letters or fewer, which has too little around the repair to tell a lucky hit from a real one; and any word the other reading also has, which is the control above and is what stops `chih` becoming `chili` and the Hoai river becoming Hoar.
+
+**What the page says.** Where both readings failed the same way, neither of the first two can help and the page itself settles it. Those are recorded word for word, with the printed page they were read from. The last of them was `3⅓rd on necessities` on page 301, which this reading breaks into `3` and `Jrd`, and `shih² ch'ên²` on page 565, where Pound sets two Chinese characters beside their romanisations and the scan takes the characters for `1$` and `tt` and the superscript tone numbers for asterisks.
+
+Together these take the unreadable words past page 152 from **3,147** in 110,023 to **1,361** in 112,019. **287** of what remains is Pound's Greek, which no reading here renders at all, or words the scan broke across case.
 
 ## Syllables
 

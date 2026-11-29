@@ -15,6 +15,9 @@ rebuild the full reference from a copy of the book for anyone who has one, and
 `REFERENCE_PATH` is where it lands, outside version control.
 """
 
+import bisect
+import collections
+import difflib
 import os
 import re
 import subprocess
@@ -213,7 +216,8 @@ def build_cantos(corpus):
         with open(CANTOS_FIXES_PATH, encoding="utf-8") as rows:
             fixes = dict(r.split("\t", 1) for r in rows.read().splitlines()
                          if "\t" in r and not r.startswith("#"))
-    tail = [fixes.get(w, _mend(w, lexicon)) for w in scan[join + 3:]]
+    elsewhere = _other_words()
+    tail = [fixes.get(w, _mend(w, lexicon, elsewhere)) for w in scan[join + 3:]]
     # The Italian cantos go back where they belong, before the Pisan ones --
     # unless the base already carries them, as the PDF reading does, since
     # that is where they were taken from. Splicing them twice puts the same
@@ -237,7 +241,10 @@ def build_cantos(corpus):
                    if tail[i] == first and tail[i + 1] == second), None)
         if at is not None:
             tail[at:at + 2] = [whole]
+    tail = _passages(tail)
     tail = _restore_gaps(tail)
+    # The other reading of the same scans corrects what this one misread.
+    tail = _other_reading(tail, lexicon)
     # The context repairs run over the whole text, not just the stretch past
     # the committed pages: "(S.A. securities)" loses its "(S." on page 55,
     # which is inside them.
@@ -254,7 +261,9 @@ def build_cantos(corpus):
 # "treaD" and "voltagE" from -- two of his lines out of one gap.
 _GAPS = (("benito", "hoarded"),)
 
-_REPAIRS = (("m", "in"), ("tn", "in"))
+_REPAIRS = (("m", "in"), ("tn", "in"), ("m", "ni"), ("m", "rn"),
+            ("n", "ri"), ("n", "ii"), ("h", "li"), ("u", "ll"),
+            ("i", "r"), ("d", "cl"), ("fls", "ffi"), ("fl", "ffi"))
 
 # Words this reading runs together that Pound sets apart. "(kung fu tseu)"
 # arrives as one token, so the "fu" Cage marks is not a word of the text at
@@ -262,9 +271,36 @@ _REPAIRS = (("m", "in"), ("tn", "in"))
 _UNJOIN = {"(kungfutseu)": ("(kung", "fu", "tseu)")}
 
 # Words this reading split in two. Each pair occurs once.
+# Clusters this reading mangled whole, given as it has them and as the page
+# prints them. Each run occurs once, so the replacement cannot land anywhere
+# else. Read off the page rather than reasoned about.
+_PASSAGES = (
+    # p. 565, Canto LXXXV. Pound sets two Chinese characters beside their
+    # romanisations; this reading takes the characters for "1$" and "tt" and
+    # the superscript tone numbers for asterisks. Neither reading of the book
+    # captures a Chinese character anywhere, so they are dropped rather than
+    # invented, and the romanisations the page prints are kept.
+    (("pot", "1$", "tt", "shih*", "ch\u2019Sn*"),
+     ("poi", "shih\u00b2", "ch\u2019\u00ean\u00b2")),
+)
+
+
+def _passages(tail):
+    """Put back runs of words this reading mangled together."""
+    for old, new in _PASSAGES:
+        at = [i for i in range(len(tail) - len(old) + 1)
+              if tuple(tail[i:i + len(old)]) == old]
+        if len(at) == 1:
+            tail[at[0]:at[0] + len(old)] = list(new)
+    return tail
+
+
 _SPLIT = (("Schuh-", "macher", "Schuhmacher"),
           ("9", "cophancy)", "sycophancy)"),
-          ("Par", "gent", "l’argent"))
+          ("Par", "gent", "l’argent"),
+          # "3⅓rd on necessities": the stacked fraction reads as a "J",
+          # and the space before it is this reading's, not the page's.
+          ("3", "Jrd", "3⅓rd"))
 
 # A word this reading broke into another real word, so it can only be mended
 # where it stands: Pound's Italian "Che nominar e vergogna" arrives as
@@ -316,16 +352,207 @@ def _restore_gaps(tail):
     return tail
 
 
-def _mend(word, lexicon):
-    """A word this reading broke, put back, or the word unchanged."""
+# Letter shapes this type runs together, and what the scan reads them as.
+# Both readings make these mistakes, so a word the two spell differently is
+# the same printed word when the two spellings collapse to one string.
+_MERGE = (("iri", "m"), ("ivi", "m"), ("rn", "m"), ("ni", "m"), ("in", "m"),
+          ("ri", "n"), ("ii", "n"), ("li", "h"), ("lt", "h"), ("cl", "d"),
+          ("vv", "w"), ("ffi", "f"), ("ffl", "f"), ("fli", "f"), ("ff", "f"),
+          ("fl", "f"), ("tt", "n"), ("st", "sr"))
+
+# Single letters the scan swaps for one another.
+_SAME = {"1": "l", "i": "l", "j": "l", "!": "l", "|": "l",
+         "0": "o", "c": "o", "e": "o", "5": "s", "8": "b", "6": "b",
+         "9": "g", "t": "f", "y": "v", "u": "v", "z": "s", "x": "k", "q": "g"}
+
+_SHAPE = re.compile(r"^(\W*)(.*?)(\W*)$", re.UNICODE)
+_RUBBISH = re.compile(r"[^0-9A-Za-z\u00c0-\u024f'\u2019.,;:!?()\[\]\"\u201c\u201d*\u2020-]")
+
+
+def _shape(word):
+    """A word as (leading punctuation, the word itself, trailing)."""
+    return _SHAPE.match(word).groups()
+
+
+def _collapse(word):
+    """A spelling reduced to what the type cannot distinguish."""
+    out = re.sub(r"[^0-9a-z]", "", word.lower())
+    for run, read_as in _MERGE:
+        out = out.replace(run, read_as)
+    return "".join(_SAME.get(char, char) for char in out)
+
+
+def _edits(first, second):
+    """How many single-letter changes separate two spellings."""
+    row = list(range(len(second) + 1))
+    for i, a in enumerate(first, 1):
+        nxt = [i]
+        for j, b in enumerate(second, 1):
+            nxt.append(min(row[j] + 1, nxt[j - 1] + 1, row[j - 1] + (a != b)))
+        row = nxt
+    return row[-1]
+
+
+def _anchors(mine, theirs):
+    """Words occurring once in each reading, in the order both agree on.
+
+    A word that occurs once in both is the same occurrence in both, so the
+    pairs that climb together in the two texts tie them to each other. The
+    longest such run is taken, by the same patience sort used to place Cage's
+    lines, and the stretches between two anchors are then short enough to
+    align word by word.
+    """
+    here, there = collections.Counter(mine), collections.Counter(theirs)
+    at = {word: i for i, word in enumerate(theirs)}
+    pairs = [(i, at[word]) for i, word in enumerate(mine)
+             if len(word) > 3 and here[word] == 1 and there.get(word) == 1]
+    ends, back, tails = [], [None] * len(pairs), []
+    for k, (_, j) in enumerate(pairs):
+        slot = bisect.bisect_left(tails, j)
+        if slot == len(tails):
+            tails.append(j)
+            ends.append(k)
+        else:
+            tails[slot] = j
+            ends[slot] = k
+        back[k] = ends[slot - 1] if slot else None
+    run, k = [], ends[-1] if ends else None
+    while k is not None:
+        run.append(pairs[k])
+        k = back[k]
+    return run[::-1]
+
+
+def _other_words():
+    """Every spelling the other reading of the book has."""
+    if not os.path.exists(PDF_POUND_PATH):
+        return frozenset()
+    with open(PDF_POUND_PATH, encoding="utf-8", errors="replace") as text:
+        return frozenset(bare(w) for w in text.read().split())
+
+
+def _other_reading(tail, lexicon):
+    """Let the other reading of the same scans correct this one.
+
+    The two texts are separate OCR passes over one Internet Archive item, so
+    a misreading belongs to the pass that made it while a word that is merely
+    unusual -- Talleyrand, Tching, scudi -- survives in both. That is the test
+    applied here: a word is suspect when it is not in the lexicon and the
+    other reading does not have it anywhere. Of 112,021 words past the
+    committed pages, 2,327 are suspect by that test.
+
+    A suspect is replaced by what the other reading has in the same place,
+    found by aligning the two, when one of two things vouches for it:
+
+      the lexicon  -- the other reading's word is a word and is a letter or
+                      two away, which settles most of the English; or
+      the type     -- the two spellings collapse to the same string, which
+                      settles Pound's French, Italian, Latin and Chinese,
+                      where no English lexicon can judge.
+
+    The second test cannot say which reading is right, only that they read
+    one printed word. Direction comes from the scan itself: it runs "rn" into
+    "m" and "li" into "h" and never the other way, so the fuller spelling is
+    the printed one, and where the two are the same length the lexicon has to
+    decide. Without that rule the pass "corrects" Bernouard to Bemouard.
+
+    Only the letters move. The punctuation this reading saw is kept, so a
+    repair cannot quietly add a comma the page may not have.
+    """
+    if not os.path.exists(PDF_POUND_PATH):
+        return tail
+    with open(PDF_POUND_PATH, encoding="utf-8", errors="replace") as text:
+        other = text.read().split()
+    mine, theirs = [bare(w) for w in tail], [bare(w) for w in other]
+    elsewhere = collections.Counter(theirs)
+
+    anchors = _anchors(mine, theirs)
+    for (i0, j0), (i1, j1) in zip([(0, 0)] + anchors,
+                                  anchors + [(len(mine), len(theirs))]):
+        # A long stretch without an anchor is one the two readings do not
+        # agree about; aligning it word by word would pair up unrelated words.
+        if i1 - i0 > 2000 or j1 - j0 > 2000:
+            continue
+        steps = difflib.SequenceMatcher(None, mine[i0:i1], theirs[j0:j1],
+                                        autojunk=False).get_opcodes()
+        for tag, a0, a1, b0, b1 in steps:
+            if tag != "replace" or (a1 - a0) != (b1 - b0):
+                continue
+            for step in range(a1 - a0):
+                i, j = i0 + a0 + step, j0 + b0 + step
+                if not mine[i] or mine[i] in lexicon:
+                    continue
+                if elsewhere[theirs[j]] and theirs[j] == mine[i]:
+                    continue
+                if elsewhere[mine[i]]:
+                    continue
+                word = _repair(tail[i], other[j], mine[i], theirs[j], lexicon)
+                if word is not None:
+                    tail[i] = word
+    return tail
+
+
+def _repair(mine, theirs, plain, their_plain, lexicon):
+    """The other reading's word, if it is vouched for, else None."""
+    if not their_plain or their_plain == plain:
+        return None
+    _, right, _ = _shape(theirs)
+    head, wrong, foot = _shape(mine)
+    if len(right) < 4 or _RUBBISH.search(right) or re.search(r"[a-z][A-Z]", right):
+        return None
+    by_lexicon = (their_plain in lexicon
+                  and abs(len(wrong) - len(right)) <= 1
+                  and not wrong.startswith(right)
+                  and not right.startswith(wrong)
+                  and _edits(plain, their_plain) <= 2)
+    # Only the fuller spelling can be the printed one; see _other_reading.
+    by_type = _collapse(plain) == _collapse(their_plain) and len(right) > len(wrong)
+    return head + right + foot if by_lexicon or by_type else None
+
+
+# "ll" is read as a capital "U"; every other repair is case-blind.
+_BY_CASE = {"u": str.isupper}
+
+
+def _cased(word, plain, at, wrong):
+    """Is the letter being repaired written the way this repair needs?"""
+    wants = _BY_CASE.get(wrong)
+    if wants is None:
+        return True
+    spot = word.lower().find(wrong, max(0, at - (len(word) - len(plain))))
+    return spot >= 0 and wants(word[spot])
+
+
+def _mend(word, lexicon, elsewhere=frozenset()):
+    """A word this reading broke, put back, or the word unchanged.
+
+    Three things are left alone however well a repair reads. A word set in
+    capitals is one of Pound's transliterations or a roman numeral, never
+    English, and mending KIEN to KREN or VOU to VOll is pure damage. A word
+    of three letters or fewer has too little around the repair to tell a
+    lucky hit from a real one. And "ll" is read as a capital "U" because that
+    is what the ligature looks like, so the repair belongs at the capital:
+    "guU" is "gull", and lowercasing first loses the one letter that says so.
+    """
     plain = bare(word)
-    if not plain or plain in lexicon:
+    if not plain or plain in lexicon or len(plain) < 4:
+        return word
+    # A spelling the other reading of the book also has is a word of the
+    # book, whatever an English lexicon makes of it: Pound's transliterated
+    # Chinese is only in the dictionary by accident, and without this "chih"
+    # becomes "chili" and the Hoai river becomes "Hoar". The price is the
+    # repairs both readings need equally, which neither can supply.
+    if plain in elsewhere:
+        return word
+    letters = [c for c in _as_printed(word) if c.isalpha()]
+    if letters and all(c.isupper() for c in letters):
         return word
     hits = set()
     for wrong, right in _REPAIRS:
         at = plain.find(wrong)
         while at != -1:
-            if plain[:at] + right + plain[at + len(wrong):] in lexicon:
+            if (plain[:at] + right + plain[at + len(wrong):] in lexicon
+                    and _cased(word, plain, at, wrong)):
                 hits.add((at, wrong, right))
             at = plain.find(wrong, at + 1)
     if len(hits) != 1:
