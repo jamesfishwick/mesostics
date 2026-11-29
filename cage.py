@@ -57,6 +57,23 @@ CORRECTIONS_PATH = os.path.join(_HERE, "reference", "corrections.tsv")
 # onward are still in copyright, so they are not in this repository; this file
 # sits in the gitignored reference directory and is used for measurement only.
 FULL_POUND_PATH = os.path.join(_HERE, "reference", "cantos_full_djvu.txt")
+
+# The Cantos as this project corrects them: the committed pages, then the
+# djvu text beyond them with the repairs that measurement supports. Built
+# once by build_cantos(); everything reads this and nothing re-derives it.
+CANTOS_PATH = os.path.join(_HERE, "reference", "cantos.txt")
+
+# Cantos LXXII and LXXIII, which Pound wrote in Italian. The djvu text of
+# this edition omits them and Cage's copy had them, printed with their own
+# pagination, which is why seven of his lines carry references 2 to 8 and
+# then resume at 425. Taken from the same Internet Archive item's PDF,
+# where they sit between Canto LXXI and the Pisan Cantos.
+ITALIAN_PATH = os.path.join(_HERE, "reference", "cantos_lxxii_lxxiii.txt")
+
+# Words this reading of The Cantos broke, found by looking where Cage's own
+# margin reference said to look. Each is a word he printed, so it is in
+# Pound; each garbled form occurs exactly once.
+CANTOS_FIXES_PATH = os.path.join(_HERE, "reference", "cantos_corrections.tsv")
 REFERENCE_PATH = os.path.join(_HERE, "reference",
                               "writing_through_the_cantos.tsv")
 
@@ -131,6 +148,114 @@ def _romanize(char):
     return roman.upper() if bare_char.isupper() else roman
 
 
+def pound(corpus=None):
+    """The whole Cantos, best text first: the committed pages, then the scan.
+
+    They are one work and he read it straight through, so there is no reason
+    to stop at printed page 152. The committed corpus covers pages 3 to 152
+    and is the better reading, and the scan carries on from where it ends, at
+    "Explicit canto XXX". Returns None where the scan has not been fetched.
+    """
+    scan = full_pound()
+    if scan is None:
+        return None
+    if corpus is None:
+        return scan
+    bare_scan = [bare(w) for w in scan]
+    tail = bare(corpus[-1])
+    join = next((i + 1 for i in range(len(bare_scan))
+                 if bare_scan[i] == tail and bare_scan[i - 1] == bare(corpus[-2])), None)
+    return scan if join is None else list(corpus) + scan[join + 1:]
+
+
+def build_cantos(corpus):
+    """Write the corrected Cantos, and return it.
+
+    Two texts cover the same work. The committed corpus is the better reading
+    and stops at printed page 152, where it ends mid-phrase at "Explicit
+    canto"; the djvu text carries on. Beyond the join, two repairs are applied
+    that the overlap justifies: this reading turns "in" into "m" and "tn", and
+    putting them back corrected 120 words there without breaking one. A word
+    is only mended when exactly one repair makes it a word of Pound's, of
+    Cage's, or of the dictionary.
+    """
+    import syllables
+
+    scan = full_pound()
+    if scan is None:
+        return None
+    join = next(i for i in range(len(scan) - 1)
+                if bare(scan[i]) == "explicit" and bare(scan[i + 1]) == "canto")
+    lexicon = set(syllables._cmu())
+    lexicon |= {bare(w) for w in corpus}
+    lexicon |= {bare(w) for _, line in load() for w in line.split()}
+
+    fixes = {}
+    if os.path.exists(CANTOS_FIXES_PATH):
+        with open(CANTOS_FIXES_PATH, encoding="utf-8") as rows:
+            fixes = dict(r.split("\t", 1) for r in rows.read().splitlines()
+                         if "\t" in r and not r.startswith("#"))
+    tail = [fixes.get(w, _mend(w, lexicon)) for w in scan[join + 3:]]
+    # The Italian cantos go back where they belong, before the Pisan ones.
+    if os.path.exists(ITALIAN_PATH):
+        with open(ITALIAN_PATH, encoding="utf-8") as text:
+            italian = text.read().split()
+        at = next((i for i in range(len(tail) - 1)
+                   if bare(tail[i]) == "pisan" and bare(tail[i + 1]) == "cantos"), None)
+        if at is not None:
+            tail = tail[:at] + italian + tail[at:]
+    # Words this reading broke in two, either across a line or on a stray
+    # character. The pair is unique, so joining it cannot touch anything else.
+    for before, word, after, whole in _IN_CONTEXT:
+        at = next((i for i in range(1, len(tail) - 1)
+                   if tail[i] == word and tail[i - 1] == before
+                   and tail[i + 1] == after), None)
+        if at is not None:
+            tail[at] = whole
+    for first, second, whole in _SPLIT:
+        at = next((i for i in range(len(tail) - 1)
+                   if tail[i] == first and tail[i + 1] == second), None)
+        if at is not None:
+            tail[at:at + 2] = [whole]
+    out = list(corpus) + tail
+    os.makedirs(os.path.dirname(CANTOS_PATH), exist_ok=True)
+    with open(CANTOS_PATH, "w", encoding="utf-8") as text:
+        text.write(" ".join(out))
+    return out
+
+
+_REPAIRS = (("m", "in"), ("tn", "in"))
+
+# Words this reading split in two. Each pair occurs once.
+_SPLIT = (("Schuh-", "macher", "Schuhmacher"),
+          ("9", "cophancy)", "sycophancy)"))
+
+# A word this reading broke into another real word, so it can only be mended
+# where it stands: Pound's Italian "Che nominar e vergogna" arrives as
+# "nominal", which is a word of English and occurs elsewhere untouched.
+_IN_CONTEXT = (("Che", "nominal", "e", "nominar"),
+               ("Barre", "Massachusetts", "and", "Mass’chusetts"))
+
+
+def _mend(word, lexicon):
+    """A word this reading broke, put back, or the word unchanged."""
+    plain = bare(word)
+    if not plain or plain in lexicon:
+        return word
+    hits = set()
+    for wrong, right in _REPAIRS:
+        at = plain.find(wrong)
+        while at != -1:
+            if plain[:at] + right + plain[at + len(wrong):] in lexicon:
+                hits.add((at, wrong, right))
+            at = plain.find(wrong, at + 1)
+    if len(hits) != 1:
+        return word
+    at, wrong, right = hits.pop()
+    spot = word.lower().find(wrong, max(0, at - (len(word) - len(plain))))
+    return word if spot < 0 else word[:spot] + right + word[spot + len(wrong):]
+
+
 def presentations(line):
     """(spine letter, word carrying it), in order.
 
@@ -147,8 +272,22 @@ def presentations(line):
     does present two letters, and the count below treats all three as if they
     did.
     """
-    return [(_romanize(char).upper()[0], word) for word in line.split()
-            for char in _as_printed(word) if char.isupper()]
+    return [(_romanize(char).upper()[0], part)
+            for word in line.split()
+            for part in _JOINED.get(bare(word), (word,))
+            for char in _as_printed(part) if char.isupper()]
+
+
+# Three tokens where his hyphen joins two of Pound's words rather than
+# marking one of them. Checked against the Cantos: "sea" is on page 21 and
+# "jauzionda" on page 22, "up-stairs" and "other" are apart, and
+# "Ritz-Carlton" is one word of Pound's which "pseudo" precedes. Splitting
+# them is what lets each half be found where he read it.
+_JOINED = {
+    "seajauzionda": ("sEa", "jauZionda"),
+    "upother": ("uP", "Other"),
+    "pseudoritzcarlton": ("psEudo", "ritZ-caRlton"),
+}
 
 
 def _subsequence(short, long):
