@@ -52,11 +52,16 @@ The ranks do still rule out any single randomiser applied per candidate: a
 fair coin scores 140.6 on 6 degrees of freedom, a die taken on 1 or 2 scores
 102.0.
 
-Three things are open. One rate per letter is itself only marginal, 40.2
-summed over 27 degrees of freedom, with O plainly off. The rates do not hold
-over the poem: every letter's share of first picks falls from the first half
-to the second, 13 points on average. And the judgement itself is not
-recovered. Eight word features were tested against the candidates he
+His share of first picks also falls as the poem goes on, 59% in the first
+tenth against 36% in the last, z=-4.25. That is mostly Pound and not Cage.
+The late cantos set Chinese transliteration, Greek and fragments, and the
+share of candidates that are ordinary words falls with them; hold that
+constant and the trend goes to z=-1.77, inside noise. The book gets harder,
+so he passes more. See drift().
+
+Two things stay open. One rate per letter is itself only marginal, 40.2
+summed over 27 degrees of freedom, with O plainly off. And the judgement is
+not recovered: eight word features were tested against the candidates he
 declined and none separates them from the ones he took, which is what a
 decision about the word in its line, rather than the word on its own, looks
 like from outside.
@@ -345,6 +350,37 @@ def novelty(walked=None):
             side[1] += (i == his)
         used.add(cage.bare(words[his]))
     return tuple(fresh), tuple(stale)
+
+
+def drift(walked=None):
+    """Does he grow choosier as the poem goes on, or does the source change?
+
+    His share of first picks falls steadily, 59% in the first tenth of the
+    poem against 36% in the last. Most of that is Pound rather than Cage:
+    the late cantos set Chinese transliteration, Greek and fragments, and
+    the share of candidates that are ordinary words falls with them. Hold
+    that constant, by taking only the spans where every candidate he met was
+    an ordinary word, and the trend more than halves and leaves significance.
+
+    Returns (z over all spans, z over the spans with ordinary candidates,
+    how many of those there were).
+    """
+    import syllables
+
+    words, walked = spans() if walked is None else walked
+    lexicon = set(syllables._cmu())
+
+    def falling(flags):
+        n = len(flags)
+        xs = [i / (n - 1) for i in range(n)]
+        mx, p = sum(xs) / n, sum(flags) / n
+        top = sum((x - mx) * (f - p) for x, f in zip(xs, flags))
+        return top / math.sqrt(p * (1 - p) * sum((x - mx) ** 2 for x in xs))
+
+    took_first = [int(c.index(h) == 0) for _, c, h in walked]
+    plain = [int(c.index(h) == 0) for _, c, h in walked
+             if all(cage.bare(words[i]) in lexicon for i in c)]
+    return falling(took_first), falling(plain), len(plain)
 
 
 def split_half(choices=None):

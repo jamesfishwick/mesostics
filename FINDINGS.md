@@ -55,7 +55,9 @@ This project read step 7 as a chance operation for a long time, on the pooled di
 
 What the ranks do still rule out is any one randomiser applied per candidate: a fair coin scores chi-square 140.6 on 6 degrees of freedom and a die taken on 1 or 2 scores 102.0.
 
-Three things are open. One rate per letter is itself only marginal, 40.2 summed over 27 degrees of freedom, with O plainly off. The rates do not hold over the poem: every letter's share of first picks falls from the first half to the second, 13 points on average. And the criterion is not recovered. No property of the words separates the candidates he declined from the ones he took, which is what a judgement about the word in its line, rather than the word on its own, looks like from outside.
+His share of first picks falls as the poem goes on, **59%** in the first tenth against **36%** in the last, z=-4.25. That is mostly Pound rather than Cage. The late cantos set Chinese transliteration, Greek and fragments, and the share of candidates that are ordinary words falls with them, from about 79% to about 64%; hold that constant by taking only the spans where every candidate he met was an ordinary word and the trend more than halves, to z=-1.77, which is inside noise. The book gets harder and he passes more. Whether anything of him is left in the residue, this cannot say.
+
+Two things stay open. One rate per letter is itself only marginal, 40.2 summed over 27 degrees of freedom, with O plainly off. And the criterion is not recovered: no property of the words separates the candidates he declined from the ones he took, which is what a judgement about the word in its line, rather than the word on its own, looks like from outside.
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 

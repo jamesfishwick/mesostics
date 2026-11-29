@@ -199,6 +199,15 @@ class TestCageFigures:
         assert_claimed(f"**{100 * old_k / old_n:.0f}%**",
                        "already-marked candidates he takes", "FINDINGS.md")
 
+    def test_the_drift_is_the_source_not_him(self):
+        """His first picks fall off, but mostly because Pound gets harder."""
+        import model
+
+        everything, ordinary, n = model.drift()
+        assert everything < -4 and -2 < ordinary, (
+            f"all spans z={everything:.2f}, ordinary-word spans z={ordinary:.2f}")
+        assert n == 602
+
     def test_the_scan_is_corrected(self):
         """The repairs past page 152, measured before and after."""
         import analysis
