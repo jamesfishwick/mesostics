@@ -12,7 +12,7 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 | 4 | Never present a letter with a syllable already spent on it | 1040 presentations, no reuse                                                                                                           | certain          |
 | 5 | Between two spine letters, print no word carrying either   | 550 of 553 printed wing words                                                                                                          | certain, 3 slips |
 | 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                                                                                           | certain          |
-| 7 | Of the words that could present a letter, take one         | a draw made per letter                                                                                                                 | **modelled**     |
+| 7 | Of the words that could present a letter, take one         | a draw made per letter, 46% of the time the first available                                                                            | **modelled**     |
 | 8 | Of the words you may print beside it, print some           | a draw made per span                                                                                                                   | **modelled**     |
 | 9 | A Greek letter presents the Latin letter it transliterates | nine times, seven letters: `ἄΡχηγε` R, `ϑΥγάτηρ` `αὝξει` U, `ἐΠι` P, `ἐλϑΟν` `askΌs` `σΟφία` O, `ἐλληνίξοΝτας` `τῶΝ` N, `ἀσφαλίΖειν` Z | certain          |
 
@@ -32,37 +32,26 @@ The first governs the page, not the reading. He walks past forbidden words witho
 
 ## Rule 7, which word presents a letter
 
-Drawn afresh at every letter. About half the time he takes a candidate at 0.72; otherwise at 0.36, walking past two or three. These three numbers are refitted whenever his text changes and they move: reading eight more of his lines off the book shifted them from 0.60, 0.23 and 0.75. The shape is the finding, not the parameters.
+Drawn afresh at every letter. About half the time he takes a candidate at 0.65; otherwise at 0.29, walking past three or four. These three numbers are fitted to all 918 of his placeable choices; fitted to the 315 that fall inside the committed pages they came out at 0.60, 0.23 and 0.75. The shape is the finding, not the parameters.
 
 | rank of his choice | the rule | Cage  |
 | ------------------ | -------- | ----- |
-| first              | 54.0%    | 54.7% |
-| second             | 21.6%    | 20.4% |
-| third              | 9.9%     | 11.9% |
-| seventh            | 1.3%     | 0.9%  |
-| twelfth or deeper  | 0.5%     | 0.6%  |
+| first              | 46.4%    | 46.2% |
+| second             | 21.3%    | 21.4% |
+| third              | 11.3%    | 12.9% |
+| seventh            | 2.1%     | 1.6%  |
 
-One rate will not do: fitted to his distribution it scores chi-square 12.9 on 5 degrees of freedom, p=0.024, against 2.3 on 3 for two.
+One rate will not do: fitted to his distribution it scores chi-square 38.2 on 5 degrees of freedom, against 8.7 on 3 for two.
 
-Two components are not two moods. A mood persists, and a runs test puts his alternation within one standard deviation of independence at every threshold tried, z between -0.34 and +1.15. Whatever sets his selectiveness is consulted once per letter and forgotten, which is a procedure rather than a temperament, and chance operations were his practice for thirty years before this piece. The measurement gives the shape of the draw and not the procedure behind it.
+Two components are not two moods. A mood persists, and a runs test over his whole poem puts his alternation within about one standard deviation of independence at most thresholds, z between +0.17 and -1.63. One does, z=-2.34 at rank 5. Stretches he appears to have written nothing from are excluded before this is measured, and that exclusion is **conjecture**: where his reference jumps more than ten pages, the first choice of the next line has every usable word on the skipped pages in front of it, and the reading taken here is that he had weighed none of them. At the worst of those he passed a `French` near page 380 and took another near 421. His poem takes 1,040 words from 139,962, so he cannot have worked every page; but he may have read those pages and wanted nothing, and nothing here can tell the two apart. It costs little either way: 9 ranks of 927 are dropped, the first-match rate moves from 46.1% to 46.2%, and the deepest rank falls from 1,933 to 234.
 
-No property of the words separates the 583 candidates he declined from the 344 he took. A rate explains a distribution and never an instance: asking why he took one word rather than another is asking which atom decays next.
+Whatever sets his selectiveness is consulted once per letter and forgotten, which is a procedure rather than a temperament, and chance operations were his practice for thirty years before this piece. The measurement gives the shape of the draw and not the procedure behind it.
+
+No property of the words separates the 5526 candidates he declined from the 956 he took. A rate explains a distribution and never an instance: asking why he took one word rather than another is asking which atom decays next.
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 
-One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 56 spans of 81, p=0.0008. It is not a rule. 89 of his 344 choices are capitalised in Pound, `Pluto` among them.
-
-## Rule 8, the wings
-
-|                          |                             |
-| ------------------------ | --------------------------- |
-| allowed wing words       | 15,189                      |
-| printed                  | 224, or 1.5%                |
-| spans receiving any wing | 50 of 287, about one in six |
-
-Whether a span is decorated is drawn per span, a runs test placing it at z=-1.15. How many words go in is a two-component draw, one rate scoring chi-square 12.5 on 3 degrees of freedom against 1.5 on 1. Where they sit is not uniform: the last fifth of a span holds 62 of 217 printed words against 43 expected, p=0.011, so he leans toward the words just before the next spine word.
-
-These rest on 49 decorated spans where rule 7 rests on 333 choices. Read them as the shape of the thing rather than its measurement.
+One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 176 spans of 277, p=0.0000. It is not a rule. 243 of his 956 choices are capitalised in Pound, `Pluto` among them.
 
 ## Where he slipped
 
@@ -92,7 +81,7 @@ A slip is placed back in Pound by its line's whole spine sequence and not by the
 
 It never binds. Reading it as a rule gets his practice backwards: what needs explaining is why he prints so little, not what stopped him printing more.
 
-**That walking past a word spends it.** An earlier version of the README said a word carrying the letter being sought could not be passed over and used later. He does it 7 times: `from`, `over` and `her` present R, `an` and `a` present A, each after he had walked past them while seeking that letter. The index records what was used to present a letter, not what was seen.
+**That walking past a word spends it.** An earlier version of the README said a word carrying the letter being sought could not be passed over and used later. He does it 36 times, `a`, `asked`, `che`, `desperate` among them. The index records what was used to present a letter, not what was seen.
 
 ## Reading the markup
 
@@ -100,17 +89,17 @@ It never binds. Reading it as a rule gets his practice backwards: what needs exp
 
 | verdict  | meaning                                                          | words |
 | -------- | ---------------------------------------------------------------- | ----- |
-| SPINE    | he marked it, and it presents a letter                           | 147   |
-| DECLINED | it could have presented the letter sought, and he walked past it | 316   |
-| SPENT    | it carries the letter sought, but that syllable was used         | 23    |
-| BLOCKED  | it carries one of the two letters in play                        | 4,229 |
-| PASSED   | the rule allowed it as a wing and he did not print it            | 6,434 |
+| SPINE    | he marked it, and it presents a letter                           | 149   |
+| DECLINED | it could have presented the letter sought, and he walked past it | 354   |
+| SPENT    | it carries the letter sought, but that syllable was used         | 63    |
+| BLOCKED  | it carries one of the two letters in play                        | 4,241 |
+| PASSED   | the rule allowed it as a wing and he did not print it            | 6,357 |
 | PRINTED  | the rule allowed it as a wing and he printed it                  | 29    |
-| TIED     | the span holds several spelt alike, one of which he printed      | 79    |
+| TIED     | the span holds several spelt alike, one of which he printed      | 64    |
 
 Every decision he made is recoverable. The rule forces 38% of the words by forbidding them or having spent their syllable; alignment places the rest, since the words he printed appear in source order and embed into the span's allowed words as a subsequence. TIED is open provenance rather than an open decision: where his wing holds one `with` and the span holds ten, both counts come from his text and the two readings give the same line.
 
-DECLINED is the column that matters. His stated rules forbade none of those 316 words, and none was printed as a wing in its own span. The P this project argued over longest is three rows:
+DECLINED is the column that matters. His stated rules forbade none of those 354 words, and none was printed as a wing in its own span. The P this project argued over longest is three rows:
 
 | #   | word     | verdict                                   |
 | --- | -------- | ----------------------------------------- |
@@ -120,9 +109,9 @@ DECLINED is the column that matters. His stated rules forbade none of those 316 
 
 ## The texts
 
-`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **333** of his 1040 spine choices, and of those this implementation would pick his word **180 (54%)** of the time, measured with the cursor anchored to his position at each step.
+`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **965** of his 1040 spine choices, and of those this implementation would pick his word **427 (44%)** of the time, measured with the cursor anchored to his position at each step.
 
-The whole of it is on disk as `reference/cantos_full_djvu.txt`, outside version control because pages 153 onward are still in copyright. It is a second scan and a worse one. Over printed pages 3 to 152, where both texts cover the same words, the two agree on **95.9%** of them, and **93.8%** of the 1040 words Cage took can be found in it anywhere. Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`: a standalone `m` occurs **69** times per 10,000 words where the cleaner text has none in 28,365, and `in` is short by about as much. That is why one word is dropped from a slip's alternatives, and it is the only repair this project makes to either text.
+The whole of it is on disk as `reference/cantos_full_djvu.txt`, outside version control because pages 153 onward are still in copyright. It is a second scan and a worse one. Over printed pages 3 to 152, where both texts cover the same words, the two agree on **95.9%** of them, and **94.5%** of the 1040 words Cage took can be found in it anywhere, which the corrections below take to 99.0%. Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`: a standalone `m` occurs **69** times per 10,000 words where the cleaner text has none in 28,365, and `in` is short by about as much. That is why one word is dropped from a slip's alternatives, and it is the only repair this project makes to either text.
 
 His own pages are read once, from a PDF of _X: Writings '79-'82_, which is the only source here for his lines; Pound's text is not read from one. That text layer gets the words right and loses capitals, and a capital is what marks the spine: one line arrives with the R of `secuRities` gone, so it spells EZA and is unusable. The spine supplies it. The letters are EZRA then POUND in order, so a line whose capitals read E, Z, A is missing an R and the R must fall between the word carrying the Z and the word carrying the A; where exactly one word there contains the letter, the mark is determined. That takes 207 lines to 231 and 927 presentations to 1040 without a second scan.
 
@@ -130,7 +119,7 @@ That is nearly all of him. His pages hold 243 lines of text: 6 of headnote, the 
 
 A 400 dpi re-read was tried as a second opinion and dropped. It recovered the same lines and agreed on which word carries each letter in 210 of 218 comparable ones, the eight differences being about where a word ends rather than which word is marked. But its own word errors cost more than that was worth: it read `pluto` as `piuto`, desynced the alignment against Pound, and duplicated a line so that `Pit` appeared to present P twice, inventing a breach of rule 4 that does not exist.
 
-Two of his tokens still resist placement, `sEa-jauZionda` and `uP-Other`. Neither is damage: they are two spine words each, joined by a hyphen he put between spine words that sit together with no wing between them. Pound has `sea` on page 21 and `jauzionda` on page 22, and `up-stairs` with `other` further on; neither hyphenated form occurs anywhere in the Cantos. Only `ritz-carlton` does, which is why rule 3 stands at one case rather than three.
+10 of his words are still not in our Cantos, and 6 of those are Greek: Pound prints them in Greek script and every reading of the book we have renders Greek as rubble, so `ἀσφαλίΖειν` can never be matched. The others are `billyum`, `nemori`, `praecognita` and `voltage`. Three tokens that used to resist are now placed: `sEa-jauZionda`, `uP-Other` and `psEudo-ritZ-caRlton` are each two of Pound's words joined by a hyphen he put between spine words with no wing between them, and splitting them finds both halves where he read them. `ritZ-caRlton` is one word of Pound's carrying Z and R, which is why rule 3 stands at one case.
 
 ## Syllables
 

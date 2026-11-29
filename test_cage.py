@@ -19,8 +19,10 @@ class TestParsing:
 
     def test_a_word_can_carry_two_spine_letters(self):
         # Cage does this three times across the piece.
+        # His hyphen joins two of Pound's words here, so presentations splits
+        # it: "sea" is on page 21 and "jauzionda" on page 22.
         assert cage.presentations("sEa-jauZionda motheR of yeArs") == [
-            ("E", "sEa-jauZionda"), ("Z", "sEa-jauZionda"),
+            ("E", "sEa"), ("Z", "jauZionda"),
             ("R", "motheR"), ("A", "yeArs")]
 
     @pytest.mark.parametrize("line,expected", [
@@ -140,7 +142,7 @@ class TestAnalysis:
     def test_he_takes_the_first_admissible_word_just_over_half_the_time(self):
         import analysis
         compared, agreed, unalignable = analysis.agreement()
-        assert (compared, agreed, unalignable) == (333, 180, 7)
+        assert (compared, agreed, unalignable) == (965, 427, 47)
 
     @pytest.mark.parametrize("lines", [2, 4, 16, 30])
     def test_the_trace_accounts_for_every_word(self, lines):
@@ -160,7 +162,7 @@ class TestAnalysis:
         import trace as cage_trace
         rows, _ = cage_trace.walk(30)
         tied = sum(1 for *_, v, _ in rows if v == "TIED")
-        assert (len(rows), tied) == (11260, 79)
+        assert (len(rows), tied) == (11258, 64)
         assert 100 * (len(rows) - tied) / len(rows) > 99
 
     def test_a_tie_is_provenance_not_an_open_decision(self):
@@ -243,13 +245,13 @@ class TestAnalysis:
         import trace as cage_trace
         rows, _ = cage_trace.walk(30)
         counts = collections.Counter(v for *_, v, _ in rows)
-        assert (counts["DECLINED"], counts["SPENT"]) == (316, 23)
+        assert (counts["DECLINED"], counts["SPENT"]) == (354, 63)
 
     def test_he_leans_away_from_source_capitals(self):
         import analysis
         higher, lower, _, p = analysis.within_span_preference(
             analysis.source_capitalised)
-        assert (higher, lower) == (25, 56)
+        assert (higher, lower) == (101, 176)
         assert p < 0.017, "below the Bonferroni threshold for three tests"
 
     def test_the_lean_is_a_bias_not_a_rule(self):
@@ -257,7 +259,7 @@ class TestAnalysis:
         import analysis
         taken = analysis.cage_spine_words()
         caps = sum(analysis.source_capitalised(w) for w in taken)
-        assert (caps, len(taken)) == (89, 344)
+        assert (caps, len(taken)) == (243, 956)
 
     def test_pooling_across_spans_would_mislead(self):
         """More declined than taken, so a pooled count leans on the bigger group."""
@@ -268,7 +270,7 @@ class TestAnalysis:
         assert declined > taken
 
     def test_walking_past_a_word_does_not_burn_it(self):
-        """README rule 4 once claimed the opposite. Cage refutes it seven times."""
+        """README rule 4 once claimed the opposite. Cage refutes it 36 times."""
         import trace as cage_trace
         rows, _ = cage_trace.walk(200)
         seen, reused = {}, []
@@ -277,8 +279,8 @@ class TestAnalysis:
                 seen.setdefault(letter, set()).add(cage.bare(word))
             elif verdict == "SPINE" and cage.bare(word) in seen.get(letter, ()):
                 reused.append((letter, cage.bare(word)))
-        assert len(reused) == 7
-        assert ("R", "from") in reused
+        assert len(reused) == 36
+        assert ("E", "paper") in reused
 
     def test_the_45_character_wing_limit_never_binds(self):
         """Secondary sources give it as a rule. His text never approaches it."""

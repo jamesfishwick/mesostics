@@ -25,8 +25,8 @@ candidates Cage declined and none separates them from the ones he took, which
 is what a process with no per-word reason looks like from outside.
 
 A single rate will not do. Fitted to his rank distribution it is pulled apart
-by the tail, chi-square 12.9 on 5 degrees of freedom, p=0.024. Two components
-fit at 2.3 on 3.
+by the tail, chi-square 38.2 on 5 degrees of freedom. Two components fit at
+8.7 on 3.
 
 Two components are not two modes. A mode would persist, and his do not: a
 runs test on the sequence of choices puts the observed alternation within one
@@ -47,6 +47,7 @@ import collections
 import random
 
 import analysis
+import cage
 from syllables import extract_syllable_with_letter
 
 SPINE = "EZRAPOUND"
@@ -55,13 +56,13 @@ SPINE = "EZRAPOUND"
 # stretch. Reading through, he takes the first thing that works; choosing, he
 # walks past two or three.
 #
-# These are refitted whenever his text changes, and they move: reading eight
-# more of his lines off the printed book took the sample from 315 placements
-# to 333 and shifted them from 0.60, 0.23 and 0.75. Treat the shape as the
-# finding and these three numbers as the current best fit to it.
-READING = 0.72
-CHOOSING = 0.36
-P_READING = 0.49
+# Fitted to all 918 of his placeable choices. They were long fitted to the
+# 315 that fell inside the committed pages, which gave 0.60, 0.23 and 0.75;
+# measuring the whole poem moves them less than measuring a third of it did,
+# which is the usual way round. Treat the shape as the finding.
+READING = 0.65
+CHOOSING = 0.29
+P_READING = 0.47
 
 # The wings, fitted the same way and on far less data: 50 decorated spans.
 # Whether a span is decorated at all is drawn per span, and a runs test puts
@@ -102,36 +103,63 @@ def walk_spine(words, letters=319, seed=None):
     return ranks
 
 
+# CONJECTURE, and the one place this file assumes something about him.
+#
+# Where his reference jumps further than this, the first choice of the next
+# line has every usable word on the skipped pages in front of it, and the
+# rank counts them as though he had weighed each. The reading taken here is
+# that he had not -- that he wrote nothing from those pages rather than
+# declining every word on them. What supports it: his poem takes 1,040 words
+# from 139,962, so he cannot have worked every page, and at the worst of
+# these he passed a "French" near page 380 and took another near 421.
+#
+# It cannot be proved. He may have read them and wanted none. The cost of
+# assuming it is small and visible: 9 ranks of 927 are dropped, the
+# first-match rate moves from 46.1% to 46.2%, and the deepest rank falls
+# from 1,933 to 234. Set SKIPPED high to measure the other way.
+SKIPPED = 10
+
+
 def cage_ranks(words=None):
-    """Where Cage's own choice sat among the words available to him."""
-    words = analysis.corpus_words(analysis.PP3_152) if words is None else words
+    """Where Cage's own choice sat among the words available to him.
+
+    The positions come from analysis.place, which assigns his whole poem at
+    once under his own page references. A cursor taking the next occurrence
+    of each spelling cannot do this over 140,000 words: it overshoots and
+    then counts from thousands of words too early.
+    """
+    words = analysis.pound() if words is None else words
+    choices, refs, opens = [], [], []
+    for ref, line in cage.load():
+        for k, (letter, word) in enumerate(cage.presentations(line)):
+            choices.append((letter, cage.bare(word)))
+            refs.append(ref)
+            opens.append(k == 0)
+    pages = [cage.page(ref) for ref in refs]
+
     index, cursor, ranks = {}, 0, []
-    poisoned = False
-    for letter, wanted in analysis.cage_choices():
-        his = analysis.find_forward(words, wanted, letter, cursor)
-        if his is None:
-            # The scan lost this word. The cursor stays put, so the next rank
-            # would be counted from hundreds of words too early: one lost word
-            # once produced an apparent reach of 175. Discard the next one.
-            poisoned = True
-            continue
+    for n, at in analysis.place(words):
+        letter = choices[n][0]
         available = [
-            i for i in range(cursor, his + 1)
+            i for i in range(cursor, at + 1)
             if letter in words[i].upper()
-            and extract_syllable_with_letter(words[i], letter) not in index.get(letter, [])
+            and extract_syllable_with_letter(words[i], letter)
+            not in index.get(letter, [])
         ]
-        if his in available and not poisoned:
-            ranks.append(available.index(his) + 1)
-        poisoned = False
+        if at in available:
+            before = next((pages[m] for m in range(n - 1, -1, -1)
+                           if refs[m] != refs[n]), pages[n])
+            if not (opens[n] and pages[n] - before > SKIPPED):
+                ranks.append(available.index(at) + 1)
         index.setdefault(letter, []).append(
-            extract_syllable_with_letter(words[his], letter))
-        cursor = his + 1
+            extract_syllable_with_letter(words[at], letter))
+        cursor = at + 1
     return ranks
 
 
 def compare(runs=40):
     """The model's rank distribution against Cage's, as percentages."""
-    words = analysis.corpus_words(analysis.PP3_152)
+    words = analysis.pound()
     simulated = collections.Counter()
     for seed in range(runs):
         simulated.update(walk_spine(words, seed=seed))
