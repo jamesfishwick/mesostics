@@ -228,6 +228,10 @@ def build_cantos(corpus):
             tail = tail[:at] + italian + tail[at:]
     # Words this reading broke in two, either across a line or on a stray
     # character. The pair is unique, so joining it cannot touch anything else.
+    for joined, parts in _UNJOIN.items():
+        at = next((i for i, w in enumerate(tail) if w == joined), None)
+        if at is not None:
+            tail[at:at + 1] = list(parts)
     for first, second, whole in _SPLIT:
         at = next((i for i in range(len(tail) - 1)
                    if tail[i] == first and tail[i + 1] == second), None)
@@ -251,6 +255,11 @@ def build_cantos(corpus):
 _GAPS = (("benito", "hoarded"),)
 
 _REPAIRS = (("m", "in"), ("tn", "in"))
+
+# Words this reading runs together that Pound sets apart. "(kung fu tseu)"
+# arrives as one token, so the "fu" Cage marks is not a word of the text at
+# all. The PDF reading has them separate, which is how this was found.
+_UNJOIN = {"(kungfutseu)": ("(kung", "fu", "tseu)")}
 
 # Words this reading split in two. Each pair occurs once.
 _SPLIT = (("Schuh-", "macher", "Schuhmacher"),
@@ -356,9 +365,11 @@ def presentations(line):
 # Pound has "pseudo-Ritz-Carlton" as one word, and Cage marks E, Z and R on
 # it, so it is left whole: splitting it looks for a "pseudo" that is not
 # there. Rule 3 therefore has a word carrying three letters, not two.
+# "uP-Other" joins two of Pound's words, and the first of them is
+# "up-stairs": he keeps the "up" and his hyphen hides where it was cut.
 _JOINED = {
     "seajauzionda": ("sEa", "jauZionda"),
-    "upother": ("uP", "Other"),
+    "upother": ("uP-stairs", "Other"),
 }
 
 # The one word his own typesetting breaks across a line. He prints "bAck-"
