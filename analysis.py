@@ -34,24 +34,112 @@ HERE = cage.os.path.dirname(cage.os.path.abspath(__file__))
 CANTO_I = cage.os.path.join(HERE, "corpus", "canto_i.txt")
 PP3_11 = cage.os.path.join(HERE, "corpus", "cantos_pp3-11.txt")
 PP3_152 = cage.os.path.join(HERE, "corpus", "cantos_pp3-152.txt")
-PAGE_LIMIT = 152  # Cantos I-XXX, as far as the corpus reaches
 
 
-# How far ahead of the cursor his next word may be found. He reads forward
-# through one text and his choices are dense: the median step between two of
-# them is 6 words and the 90th percentile is 185. A spelling that next occurs
-# thousands of words later is a different occurrence of the same word, not his
-# choice, and taking it drags the cursor past everything after it. One token,
-# the "sa" of "s.A.", did exactly that and cost 206 alignments.
-REACH = 2000
+import bisect
+
+# How far from the page his reference names a word may be found. His own
+# references are the anchor; this is the slack around them.
+SLACK = 12
 
 
-def find_forward(words, wanted, letter, cursor):
-    """Where he took `wanted` next, or None when nothing plausible is there."""
-    stop = min(len(words), cursor + REACH)
-    return next((i for i in range(cursor, stop)
-                 if cage.bare(words[i]) == wanted and letter in words[i].upper()),
-                None)
+def folios(words):
+    """Where each printed page starts, read off the page numbers in the text.
+
+    The text carries its own folios, and they are the only independent record
+    of where in the book a word sits. They are mixed in with Pound's numerals,
+    so the folios are the longest run that climbs in both page and position.
+    """
+    marks = [(i, int(w)) for i, w in enumerate(words)
+             if re.fullmatch(r"\d{1,3}", w) and 1 <= int(w) <= 800]
+    tails, back, owner = [], [None] * len(marks), []
+    for k, (_, page) in enumerate(marks):
+        j = bisect.bisect_left(tails, page)
+        if j:
+            back[k] = owner[j - 1]
+        if j == len(tails):
+            tails.append(page)
+            owner.append(k)
+        else:
+            tails[j] = page
+            owner[j] = k
+    run, k = [], owner[len(tails) - 1]
+    while k is not None:
+        run.append(marks[k])
+        k = back[k]
+    run.reverse()
+    return [(page, at) for at, page in run if at > 28000]
+
+
+def place(words=None, choices=None, refs=None):
+    """Where in Pound each of his choices came from.
+
+    A running cursor cannot do this. It takes the next occurrence of a
+    spelling, and across 140,000 words the next "in" is usually not his; the
+    cursor then sits past the true position and a forward-only walk can never
+    recover, which lost 756 of his 1,040 choices.
+
+    So the assignment is made globally instead: of all the ways to map his
+    choices onto positions in order, take the longest, restricted to
+    positions his own page references allow. Returns [(choice, position)].
+    """
+    words = pound() if words is None else words
+    if choices is None:
+        choices, refs = [], []
+        for ref, line in cage.load():
+            for letter, word in cage.presentations(line):
+                choices.append((letter, cage.bare(word)))
+                refs.append(ref)
+
+    seen = {}
+    for i, word in enumerate(words):
+        seen.setdefault(cage.bare(word), []).append(i)
+    pages = folios(words)
+    numbers = [page for page, _ in pages]
+    spots = [at for _, at in pages]
+
+    def window(page):
+        if page is None or page < 153 or not pages:
+            return 0, len(words)
+        low = bisect.bisect_left(numbers, page - SLACK)
+        high = bisect.bisect_right(numbers, page + SLACK)
+        return (spots[max(0, low - 1)],
+                spots[high] if high < len(spots) else len(words))
+
+    pairs = []
+    for n, (letter, wanted) in enumerate(choices):
+        low, high = window(cage.page(refs[n]))
+        pairs += [(n, i) for i in seen.get(wanted, ())
+                  if low <= i <= high and letter in words[i].upper()]
+
+    # Longest run climbing in position, choices taken in order. Positions
+    # within one choice descend so that only one of them can be used.
+    pairs.sort(key=lambda row: (row[0], -row[1]))
+    tails, back, owner = [], [None] * len(pairs), []
+    for k, (_, at) in enumerate(pairs):
+        j = bisect.bisect_left(tails, at)
+        if j:
+            back[k] = owner[j - 1]
+        if j == len(tails):
+            tails.append(at)
+            owner.append(k)
+        else:
+            tails[j] = at
+            owner[j] = k
+    chain, k = [], owner[len(tails) - 1] if tails else None
+    while k is not None:
+        chain.append(pairs[k])
+        k = back[k]
+    chain.reverse()
+    return chain
+
+
+def pound():
+    """The whole Cantos, corrected: see cage.build_cantos for how it is made."""
+    if cage.os.path.exists(cage.CANTOS_PATH):
+        with open(cage.CANTOS_PATH, encoding="utf-8") as text:
+            return text.read().split()
+    return cage.pound(corpus_words(PP3_152))
 
 
 def corpus_words(path=None):
@@ -85,60 +173,42 @@ def audit_wings(rows=None):
 # invisible-mark asks whether the source already capitalised the spine letter.
 # Cage recased everything he printed, so his output cannot answer it and the
 # audit below leaves it out rather than report a meaningless number.
-def cage_choices(limit=PAGE_LIMIT):
-    """(letter, word) for every spine presentation Cage made up to `limit`."""
-    out, page = [], 0
-    for ref, line in cage.load():
-        # A line whose own reference the scan lost carries the one above, so
-        # the cutoff treats it as sitting on the same page, which is where it
-        # is within a line or two.
-        number = cage.page(ref)
-        if number is not None:
-            page = number
-        if page > limit:
-            break
-        out.extend((letter, cage.bare(word))
-                   for letter, word in cage.presentations(line))
-    return out
+def cage_choices():
+    """(letter, word) for every spine presentation Cage made, all 1,040."""
+    return [(letter, cage.bare(word))
+            for _, line in cage.load()
+            for letter, word in cage.presentations(line)]
 
 
 def agreement(words=None, target=None):
-    """Would we pick Cage's word? Measured with the cursor anchored to his.
+    """Would we pick Cage's word? Measured where his word can be placed.
 
-    Following our own choices lets one disagreement move the cursor and drag
-    every later letter with it, which measures cascade rather than judgement.
-    Anchoring to his position asks the only question that matters at each step:
-    of the words admissible here, is his the first?
+    Placing the whole poem at once, rather than walking a cursor forward, is
+    what makes this measurable over all of his choices instead of the third
+    that sat inside the committed pages. For each placed choice the candidates
+    are the words between his previous one and this, carrying the letter and
+    with the syllable unspent, and the question is whether his is the first.
 
-    Returns (compared, agreed, unalignable).
+    Returns (compared, agreed, unplaced).
     """
-    words = corpus_words(PP3_152) if words is None else words
-    target = cage_choices() if target is None else target
-    index, cursor = {}, 0
-    agreed = compared = unalignable = 0
-
-    poisoned = False
-    for letter, wanted in target:
-        his = find_forward(words, wanted, letter, cursor)
-        if his is None:
-            # The scan lost his word, so the cursor cannot advance past it and
-            # the next comparison would be measured from too far back. Both
-            # this choice and the next one are unusable.
-            unalignable += 1
-            poisoned = True
-            continue
+    words = pound() if words is None else words
+    chain = place(words)
+    index, cursor, compared, agreed = {}, 0, 0, 0
+    for n, at in chain:
+        letter = cage_choices()[n][0] if target is None else target[n][0]
         admissible = [
-            i for i in range(cursor, his + 1)
+            i for i in range(cursor, at + 1)
             if letter in words[i].upper()
-            and extract_syllable_with_letter(words[i], letter) not in index.get(letter, [])
+            and extract_syllable_with_letter(words[i], letter)
+            not in index.get(letter, [])
         ]
-        if admissible and not poisoned:
+        if admissible:
             compared += 1
-            agreed += admissible[0] == his
-        poisoned = False
-        index.setdefault(letter, []).append(extract_syllable_with_letter(words[his], letter))
-        cursor = his + 1
-    return compared, agreed, unalignable
+            agreed += admissible[0] == at
+        index.setdefault(letter, []).append(
+            extract_syllable_with_letter(words[at], letter))
+        cursor = at + 1
+    return compared, agreed, len(cage_choices()) - len(chain)
 
 
 def oracle_walk(words=None, target=None):

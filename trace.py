@@ -46,7 +46,7 @@ import sys
 
 import analysis
 import cage
-from analysis import PP3_152, SPINE, cage_choices, corpus_words
+from analysis import SPINE, cage_choices, pound
 from syllables import extract_syllable_with_letter
 
 SPINE_MARK, BLOCKED, MISSING = "SPINE", "BLOCKED", "MISSING"
@@ -85,18 +85,23 @@ def walk(limit_lines=4):
 
     Returns a list of (segment, letter, position, word, verdict, note).
     """
-    words = corpus_words(PP3_152)
+    words = pound()
     choices = cage_choices()
     wings = printed_wings(limit_lines)
+
+    # Where each of his choices came from, assigned for the whole poem at
+    # once rather than by a cursor that cannot go back. See analysis.place.
+    placed = dict(analysis.place(words))
 
     out, index, cursor, previous = [], {}, 0, None
     for span, (letter, wanted) in enumerate(choices[:limit_lines * 5]):
         printed = wings[span] if span < len(wings) else []
-        position = analysis.find_forward(words, wanted, letter, cursor)
+        position = placed.get(span)
         if position is None:
-            # His word is not in the scan. Say so; do not drop the row.
+            # Not placeable: his word is one the text does not hold, or no
+            # position for it keeps his reading in order. Say so; do not drop.
             out.append((letter, -1, wanted, MISSING,
-                        "lost in one of the two scans, so it cannot be placed"))
+                        "cannot be placed in Pound's text"))
             continue
 
         forbidden = {previous, letter} - {None}
@@ -313,7 +318,7 @@ if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     rows, wings = walk(n)
     print(f"# Cage's walk, first {n} lines\n")
-    print(f"Spine: {SPINE}.  Source: printed pages 3-152 of *The Cantos*.")
+    print(f"Spine: {SPINE}.  Source: the whole of *The Cantos*.")
     print(as_markdown(rows, wings))
     print(summary(rows))
     try:
