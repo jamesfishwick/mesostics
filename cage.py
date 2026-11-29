@@ -491,9 +491,9 @@ def extract_from_pdf(pdf_path, infer=True):
                 page = close.group(1)
                 stripped = stripped[:close.start()]
             else:
-                # No reference of its own, so it carries the one above. Marked
-                # rather than silently inherited: fine for any question about
-                # his text, wrong for any question about where he was reading.
+                # No reference of its own, so it ends on the page the row
+                # above ends on. Marked so that the distinction survives:
+                # the page is right, but it is not a number he printed.
                 inherited = True
         line = " ".join(stripped.split())
         line = corrections.get(line, line)
@@ -543,7 +543,14 @@ def load():
 
 
 def reads_margin(margin):
-    """True when that line's reference is his and not inherited from above."""
+    """True when that row prints a reference of its own.
+
+    He prints the page where a row's reading ends, and only when it differs
+    from the row above. A row with none is not a row whose reference the scan
+    lost: it ends on the same page, because the typesetting broke one line of
+    his across two rows. 64 of the 231 rows are continuations like that, and
+    55 of them spell POUND directly after an EZRA row.
+    """
     return not margin.startswith("~")
 
 

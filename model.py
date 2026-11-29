@@ -25,13 +25,13 @@ candidates Cage declined and none separates them from the ones he took, which
 is what a process with no per-word reason looks like from outside.
 
 A single rate will not do. Fitted to his rank distribution it is pulled apart
-by the tail, chi-square 38.2 on 5 degrees of freedom. Two components fit at
-8.7 on 3.
+by the tail, chi-square 33.9 on 5 degrees of freedom. Two components fit at
+8.1 on 3.
 
 Two components are not two modes. A mode would persist, and his do not: a
-runs test on the sequence of choices puts the observed alternation within one
-standard deviation of independence at every threshold tried, z between -0.34
-and +1.15. Whatever sets his selectiveness is consulted once per letter and
+runs test on the sequence of choices puts the observed alternation within two
+standard deviations of independence at every threshold tried, z between +0.47
+and +1.68. Whatever sets his selectiveness is consulted once per letter and
 forgotten.
 
 That is the signature of a chance operation rather than a temperament, and
@@ -56,13 +56,13 @@ SPINE = "EZRAPOUND"
 # stretch. Reading through, he takes the first thing that works; choosing, he
 # walks past two or three.
 #
-# Fitted to all 918 of his placeable choices. They were long fitted to the
+# Fitted to all 911 of his measurable choices. They were long fitted to the
 # 315 that fell inside the committed pages, which gave 0.60, 0.23 and 0.75;
 # measuring the whole poem moves them less than measuring a third of it did,
 # which is the usual way round. Treat the shape as the finding.
 READING = 0.65
-CHOOSING = 0.29
-P_READING = 0.47
+CHOOSING = 0.30
+P_READING = 0.49
 
 # The wings, fitted the same way and on far less data: 50 decorated spans.
 # Whether a span is decorated at all is drawn per span, and a runs test puts
@@ -103,26 +103,6 @@ def walk_spine(words, letters=319, seed=None):
     return ranks
 
 
-# CONJECTURE, and the one place this file assumes something about him.
-#
-# When a line opens this far past his previous choice, the rank counts every
-# usable word in the gap as though he had weighed each. The reading taken
-# here is that he had not: that he wrote nothing from that stretch rather
-# than declining all of it. What supports it is that his poem takes 1,040
-# words from 139,962, so he cannot have worked every page; at the widest of
-# these he passed a "French" and took another 6,053 words later.
-#
-# It cannot be proved. He may have read the stretch and wanted none of it.
-# The cost is small and visible: 3 ranks of 927 are dropped, the first-match
-# rate moves from 46.1% to 46.2%, and the deepest rank falls from 1,933 to
-# 234. Set OPENING high to measure the other way.
-#
-# It is measured in words, from the placement, because measuring it in pages
-# needs a reference for the line before -- and 5 of the 9 ranks the page
-# version dropped had none, including the widest.
-OPENING = 1000
-
-
 def cage_ranks(words=None):
     """Where Cage's own choice sat among the words available to him.
 
@@ -132,13 +112,11 @@ def cage_ranks(words=None):
     then counts from thousands of words too early.
     """
     words = analysis.pound() if words is None else words
-    choices, opens = [], []
-    for _, line in cage.load():
-        for k, (letter, word) in enumerate(cage.presentations(line)):
-            choices.append((letter, cage.bare(word)))
-            opens.append(k == 0)
+    choices = [(letter, cage.bare(word))
+               for _, line in cage.load()
+               for letter, word in cage.presentations(line)]
 
-    index, cursor, ranks = {}, 0, []
+    index, cursor, ranks, last = {}, 0, [], None
     for n, at in analysis.place(words):
         letter = choices[n][0]
         available = [
@@ -147,8 +125,13 @@ def cage_ranks(words=None):
             and extract_syllable_with_letter(words[i], letter)
             not in index.get(letter, [])
         ]
-        if at in available and not (opens[n] and at - cursor > OPENING):
+        # A choice whose predecessor could not be placed is counted from
+        # wherever the one before that ended, so the words between are not
+        # ones he passed over. 'cookfires' follows a Greek word this text
+        # cannot render, and scored 441 on that alone.
+        if at in available and last == n - 1:
             ranks.append(available.index(at) + 1)
+        last = n
         index.setdefault(letter, []).append(
             extract_syllable_with_letter(words[at], letter))
         cursor = at + 1

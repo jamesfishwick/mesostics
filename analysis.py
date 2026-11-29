@@ -99,12 +99,20 @@ def place(words=None, choices=None, refs=None):
     spots = [at for _, at in pages]
 
     def window(page):
+        """Positions a line referenced to `page` may draw on.
+
+        His reference marks where the line ends, not where it begins: a line
+        can open forty pages earlier and close on the page he names. So the
+        window is bounded above and left open below, with the order of the
+        placement doing the rest. Centring it on the reference put one
+        `frEnch` thirty pages past the one he took, which Pound prints as
+        "backed ... and French wd/ back" immediately after the word his
+        previous line ends on.
+        """
         if page is None or page < 153 or not pages:
             return 0, len(words)
-        low = bisect.bisect_left(numbers, page - SLACK)
         high = bisect.bisect_right(numbers, page + SLACK)
-        return (spots[max(0, low - 1)],
-                spots[high] if high < len(spots) else len(words))
+        return 0, spots[high] if high < len(spots) else len(words)
 
     pairs = []
     for n, (letter, wanted) in enumerate(choices):
