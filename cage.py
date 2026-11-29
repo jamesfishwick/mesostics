@@ -264,6 +264,13 @@ def compare(reference=None):
     return rows
 
 
+# References this scan reads as letters: 11 arrives as "n" and 110 as "no".
+# The climb check refuses either if it ever stops fitting, and the folio at
+# the foot of the page, which is also "no", is excluded by the rule that a
+# reference only counts when text remains beside it.
+_MISREAD = {"n": "11", "no": "110"}
+
+
 def _climbs(token, previous):
     """True when `token` continues the run of references `previous` is in.
 
@@ -320,7 +327,7 @@ def extract_from_pdf(pdf_path, infer=True):
         inherited = False
         reference = re.search(r"\s{3,}(\S{1,7})\s*$", stripped)
         if reference:
-            token = reference.group(1)
+            token = _MISREAD.get(reference.group(1), reference.group(1))
             remainder = stripped[:reference.start()].strip()
             # The folio at the foot of his page is indented like a reference
             # and is not one. Taking it set `page` to 109 for the whole piece,
@@ -334,8 +341,14 @@ def extract_from_pdf(pdf_path, infer=True):
             # line: the page number counted as a wing word, and the line took
             # the reference above it. Only a number that continues his climb
             # is taken, which is what keeps an ordinary numeral in his text.
+            # "55" arrives as "5 5" on one line, so a pair of lone digits is
+            # read as one number. The climb check is what makes that safe.
             close = re.search(r"\s(\d{1,3}(?:-\d+)?)\s*$", stripped)
-            if close and _climbs(close.group(1), page):
+            split = re.search(r"\s(\d)\s(\d)\s*$", stripped)
+            if split and _climbs(split.group(1) + split.group(2), page):
+                page = split.group(1) + split.group(2)
+                stripped = stripped[:split.start()]
+            elif close and _climbs(close.group(1), page):
                 page = close.group(1)
                 stripped = stripped[:close.start()]
             else:

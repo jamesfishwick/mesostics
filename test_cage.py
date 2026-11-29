@@ -78,14 +78,14 @@ class TestReference:
         assert cage.load() == cage.CANTO_I
 
     def test_a_lost_margin_is_marked_and_a_read_one_is_not(self):
-        """65 lines carry the reference of the line above, so they are flagged.
+        """64 lines carry the reference of the line above, so they are flagged.
 
         His references are per line, not per pair, so a line without one has
         lost it to the scan. Fine for any question about his text, wrong for
         any question about which page of Pound he was on.
         """
         margins = [margin for margin, _ in cage.load()]
-        assert sum(not cage.reads_margin(m) for m in margins) == 65
+        assert sum(not cage.reads_margin(m) for m in margins) == 64
         assert cage.reads_margin("3-4") and not cage.reads_margin("~109")
         assert cage.page("~109") == 109 and cage.page("3-4") == 3
         assert cage.page("?") is None
@@ -379,6 +379,25 @@ class TestAnalysis:
         # One line he left unfinished, one he mis-marked. Both are his.
         assert counts["left over"] == 2
         assert sum(counts.values()) == 243
+
+    def test_he_never_reads_backwards(self):
+        """Rule 1, with the one apparent exception accounted for.
+
+        The reference falls once, from 421 to 2. Those seven lines are
+        Italian, from Cantos LXXII and LXXIII, which are printed with their
+        own pagination; he reads them in place and rejoins at 425.
+        """
+        pages = [cage.page(margin) for margin, _ in cage.load()]
+        assert all(page is not None for page in pages)
+        drops = [i for i in range(1, len(pages)) if pages[i] < pages[i - 1]]
+        assert drops == [151], "one fall, into the separately paginated Italian"
+        start = drops[0]
+        stop = next(i for i in range(start, len(pages))
+                    if pages[i] >= pages[start - 1])
+        assert (stop - start, pages[start], pages[stop]) == (7, 2, 425)
+        outside = [p for i, p in enumerate(pages) if not start <= i < stop]
+        assert all(b <= a for b, a in zip(outside, outside[1:]))
+        assert (outside[0], outside[-1]) == (3, 781)
 
     def test_two_readings_of_his_pages_agree_about_the_slips(self):
         """A breach of his own rule is the kind of claim that wants a witness.
