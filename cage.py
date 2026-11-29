@@ -239,12 +239,19 @@ def build_cantos(corpus):
                    if tail[i] == first and tail[i + 1] == second), None)
         if at is not None:
             tail[at:at + 2] = [whole]
+    tail = _restore_gaps(tail)
     out = list(corpus) + tail
     os.makedirs(os.path.dirname(CANTOS_PATH), exist_ok=True)
     with open(CANTOS_PATH, "w", encoding="utf-8") as text:
         text.write(" ".join(out))
     return out
 
+
+# Stretches the djvu reading drops and the PDF reading has, named by a word
+# either side that occurs exactly once in both. 423 words go missing between
+# "benito" and "hoarded", the passage Cage takes "billyUm", "seNate",
+# "treaD" and "voltagE" from -- two of his lines out of one gap.
+_GAPS = (("benito", "hoarded"),)
 
 _REPAIRS = (("m", "in"), ("tn", "in"))
 
@@ -258,6 +265,31 @@ _SPLIT = (("Schuh-", "macher", "Schuhmacher"),
 # "nominal", which is a word of English and occurs elsewhere untouched.
 _IN_CONTEXT = (("Che", "nominal", "e", "nominar"),
                ("Barre", "Massachusetts", "and", "Mass’chusetts"))
+
+
+def _restore_gaps(tail):
+    """Put back stretches this reading drops, from the PDF reading.
+
+    Both are the same Internet Archive item; the djvu text loses whole
+    passages the PDF keeps. A gap is named by a word either side that occurs
+    exactly once in both, so the splice cannot land anywhere else.
+    """
+    if not os.path.exists(PDF_POUND_PATH):
+        return tail
+    with open(PDF_POUND_PATH, encoding="utf-8", errors="replace") as text:
+        other = text.read().split()
+    theirs = [bare(w) for w in other]
+    for before, after in _GAPS:
+        mine = [bare(w) for w in tail]
+        if mine.count(before) != 1 or mine.count(after) != 1:
+            continue
+        if theirs.count(before) != 1 or theirs.count(after) != 1:
+            continue
+        here, there = mine.index(before), theirs.index(before)
+        stop, their_stop = mine.index(after), theirs.index(after)
+        if stop > here and their_stop > there:
+            tail = tail[:here] + other[there:their_stop] + tail[stop:]
+    return tail
 
 
 def _mend(word, lexicon):
