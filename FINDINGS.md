@@ -4,17 +4,17 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 
 ## The rule set
 
-| # | rule                                                       | evidence                                                                                                                               | standing         |
-| - | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| 1 | Read the source once, forward, never returning             | his references climb 3 to 781 with no backward step                                                                                    | certain          |
-| 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                                                                                              | certain          |
-| 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R                                                                                      | certain          |
-| 4 | Never present a letter with a syllable already spent on it | 1040 presentations, no reuse                                                                                                           | certain          |
-| 5 | Between two spine letters, print no word carrying either   | 550 of 553 printed wing words                                                                                                          | certain, 3 slips |
-| 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                                                                                           | certain          |
-| 7 | Of the words that could present a letter, take one         | a draw made per letter, 46% of the time the first available                                                                            | **modelled**     |
-| 8 | Of the words you may print beside it, print some           | a draw made per span                                                                                                                   | **modelled**     |
-| 9 | A Greek letter presents the Latin letter it transliterates | nine times, seven letters: `ἄΡχηγε` R, `ϑΥγάτηρ` `αὝξει` U, `ἐΠι` P, `ἐλϑΟν` `askΌs` `σΟφία` O, `ἐλληνίξοΝτας` `τῶΝ` N, `ἀσφαλίΖειν` Z | certain          |
+| # | rule                                                       | evidence                                                                                                                               | standing                   |
+| - | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1 | Read the source once, forward, never returning             | his references climb 3 to 781 with no backward step                                                                                    | certain                    |
+| 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                                                                                              | certain                    |
+| 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R                                                                                      | certain                    |
+| 4 | Never present a letter with a syllable already spent on it | 1040 presentations, no reuse                                                                                                           | certain                    |
+| 5 | Between two spine letters, print no word carrying either   | 550 of 553 printed wing words                                                                                                          | certain, 3 slips           |
+| 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                                                                                           | certain                    |
+| 7 | Of the words that could present a letter, take one         | he tries them in order and takes the first that will do; 251 second copies of a word he had just declined, none taken                  | certain, criterion unknown |
+| 8 | Of the words you may print beside it, print some           | a draw made per span                                                                                                                   | **modelled**               |
+| 9 | A Greek letter presents the Latin letter it transliterates | nine times, seven letters: `ἄΡχηγε` R, `ϑΥγάτηρ` `αὝξει` U, `ἐΠι` P, `ἐλϑΟν` `askΌs` `σΟφία` O, `ἐλληνίξοΝτας` `τῶΝ` N, `ἀσφαλίΖειν` Z | certain                    |
 
 Rule 1 looked for a long time as though it had one exception, a reference falling from 421 to 2. It is not an exception. Those seven lines are Italian, drawn from Cantos LXXII and LXXIII, which New Directions printed with their own pagination; he reads them where they sit and rejoins the main sequence at 425. Set that excursion aside and his references never once go back.
 
@@ -34,22 +34,28 @@ The first governs the page, not the reading. He walks past forbidden words witho
 
 ## Rule 7, which word presents a letter
 
-Drawn afresh at every letter. About half the time he takes a candidate at 0.65; otherwise at 0.3, walking past three or four. These three numbers are fitted to all 967 of his measurable choices; fitted to the 315 that fall inside the committed pages they came out at 0.60, 0.23 and 0.75. The shape is the finding, not the parameters.
+Not drawn at all. He tries the words carrying the letter in the order he meets them and takes the first that will do.
+
+Two measurements say so, and the first is decisive. Walking a span he often meets a word he turned down a few words earlier, still admissible because declining a word spends nothing. That happens **251** times across the poem and a draw at his own rate would take about 105 of them. He takes **none**, which a draw manages about once in 10^45 tries. Whatever decides is a function of the word, asked twice and answering the same way.
+
+The second is that the decision is not blind to what he has already written. A candidate he has never marked before is taken **35%** of the time against **23%** for one he has marked already, z=+4.22. Rule 4 only forbids re-presenting a letter with a spent syllable; this is wider than that, and it is a preference rather than a rule.
+
+How many he tries is small and steady while the reading distance is not. The median is one candidate for E, R and O and three for Z, and that covers four words of Pound for E against nearly six hundred for Z. He is counting auditions, not pages.
+
+A rate still reproduces the distribution, one per letter, and that is what the generator uses:
 
 | rank of his choice | the rule | Cage  |
 | ------------------ | -------- | ----- |
-| first              | 46.4%    | 46.2% |
-| second             | 21.3%    | 21.4% |
-| third              | 11.3%    | 12.9% |
-| seventh            | 2.1%     | 1.6%  |
+| first              | 45.6%    | 47.4% |
+| second             | 22.5%    | 21.6% |
+| third              | 12.6%    | 12.3% |
+| seventh            | 1.6%     | 1.8%  |
 
-One rate will not do: fitted to his distribution it scores chi-square 33.9 on 5 degrees of freedom, against 8.1 on 3 for two.
+This project read step 7 as a chance operation for a long time, on the pooled distribution alone. One rate fits it at chi-square 32.7 on 5 degrees of freedom and two at 4.5 on 3, and a fair coin choosing between a 2/3 and a 1/3 rate fits with no fitted parameter at all, 12.5 on 6. That last looks exactly like a chance operation with two regimes, and it is an artifact of pooling nine letters. Their rates run from 0.27 for Z to 0.60 for E, a spread of some seven standard errors, and they belong to the letter: split the poem in half and they correlate across the halves at r=+0.78. Nine fixed rates with no draw anywhere reproduce the pooled histogram, and fitting two components to that simulation returns (0.62, 0.34, 0.35) against (0.66, 0.31, 0.46) for Cage himself.
 
-Two components are not two moods. A mood persists, and a runs test over his whole poem puts his alternation within two standard deviations of independence at every threshold tried, z between +0.47 and +1.68. An earlier reading of this showed clustering at two thresholds and was reported here as a caveat; it was an artifact of placing his words in the wrong stretch of Pound, and it went when the placement was corrected.
+What the ranks do still rule out is any one randomiser applied per candidate: a fair coin scores chi-square 140.6 on 6 degrees of freedom and a die taken on 1 or 2 scores 102.0.
 
-Whatever sets his selectiveness is consulted once per letter and forgotten, which is a procedure rather than a temperament, and chance operations were his practice for thirty years before this piece. The measurement gives the shape of the draw and not the procedure behind it.
-
-No property of the words separates the 1970 candidates he declined from the 1000 he took. A rate explains a distribution and never an instance: asking why he took one word rather than another is asking which atom decays next.
+Three things are open. One rate per letter is itself only marginal, 40.2 summed over 27 degrees of freedom, with O plainly off. The rates do not hold over the poem: every letter's share of first picks falls from the first half to the second, 13 points on average. And the criterion is not recovered. No property of the words separates the candidates he declined from the ones he took, which is what a judgement about the word in its line, rather than the word on its own, looks like from outside.
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 

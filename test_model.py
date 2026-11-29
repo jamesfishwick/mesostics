@@ -46,13 +46,37 @@ def test_one_rate_cannot_do_it(rows):
     assert single < 3, "a single rate puts little past rank 12"
 
 
-def test_the_states_are_distinct():
-    """If these converge the two-state story collapses into one rate.
+def test_he_never_takes_a_word_he_just_declined():
+    """The measurement that rules a chance operation out.
 
-    Half is the bar, not a round number: at that separation the choosing
-    state still produces the rank 12-and-deeper band a single rate cannot.
+    A second copy of a declined word is still admissible, so a draw at his
+    own rate would take about a hundred of them. He takes none.
     """
-    assert model.CHOOSING < model.READING * 0.6
+    reached, taken, expected = model.second_copies()
+    assert (reached, taken) == (251, 0)
+    assert expected > 100, "a draw would have taken about a hundred"
+
+
+def test_he_prefers_a_word_he_has_not_marked():
+    """Novelty counts even where rule 4 does not forbid the repeat."""
+    (new_offered, new_taken), (old_offered, old_taken) = model.novelty()
+    assert (new_offered, new_taken) == (2556, 902)
+    assert (old_offered, old_taken) == (285, 65)
+    assert new_taken / new_offered > 1.4 * (old_taken / old_offered)
+
+
+def test_the_letter_rates_replicate_across_the_poem():
+    """If they were an accident of pooling they would not survive a split."""
+    r, drift = model.split_half()
+    assert r > 0.7, "a rate that belongs to the letter survives the split"
+    assert drift < -10, "and he grows choosier as the poem goes on"
+
+
+def test_the_two_components_were_the_nine_letters():
+    """Nine fixed rates, no draw, reproduce the two-component signature."""
+    _, _, his, simulated = model.pooling()
+    assert all(abs(a - b) < 0.15 for a, b in zip(his[:2], simulated[:2])), (
+        f"fitting two rates to Cage gave {his}, to nine fixed rates {simulated}")
 
 
 def test_his_rate_is_what_the_model_uses():

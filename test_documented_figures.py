@@ -185,6 +185,20 @@ class TestCageFigures:
         assert_claimed(f"**{agreed} ({100 * agreed / compared:.0f}%)**", "where we match him",
                        "FINDINGS.md")
 
+    def test_rule_7_is_a_judgement_not_a_draw(self):
+        """The two figures that took step 7 out of the chance operations."""
+        import model
+
+        reached, taken, expected = model.second_copies()
+        assert taken == 0 and expected > 100
+        assert_claimed(f"**{reached}**", "second copies of a declined word",
+                       "FINDINGS.md")
+        (new_n, new_k), (old_n, old_k) = model.novelty()
+        assert_claimed(f"**{100 * new_k / new_n:.0f}%**",
+                       "unmarked candidates he takes", "FINDINGS.md")
+        assert_claimed(f"**{100 * old_k / old_n:.0f}%**",
+                       "already-marked candidates he takes", "FINDINGS.md")
+
     def test_the_scan_is_corrected(self):
         """The repairs past page 152, measured before and after."""
         import analysis

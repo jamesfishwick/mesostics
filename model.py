@@ -1,17 +1,18 @@
 """Cage's method as a procedure you can run.
 
 Six steps reproduce what he did. Five are deterministic and were read off his
-own text. The sixth, which word presents a letter when several could, is a
-rate rather than a reason:
+own text. The sixth, which word presents a letter when several could, is his
+own judgement, and this module measures its shape without recovering it:
 
     1. Read the source once, forward. Never go back.
     2. Spell EZRAPOUND down the page, four letters then five.
-    3. For each letter, walk forward through the words carrying it whose
-       syllable has not already been spent on that letter, and take one.
-       How selective he is varies, and it is drawn afresh at every letter:
-       about half the time he takes a candidate at READING, otherwise at
-       CHOOSING, walking past two or three. The draw does not persist. It is
-       not a mood he settles into for a stretch; each letter gets its own.
+    3. For each letter, try the words carrying it whose syllable has not
+       already been spent on that letter, in the order he meets them, and
+       take the first that will do. He tries few: the median is one
+       candidate for E, R and O and three for Z, while the reading distance
+       that covers runs from four words to six hundred. RATES holds the rate
+       at which words carrying each letter pass, which is a description of
+       the outcome and not a dial he turns.
     4. Record its syllable; never present that letter with it again.
     5. Between two spine words, decide whether to print anything at all,
        which happens for about one span in six and is decided afresh each
@@ -20,30 +21,52 @@ rate rather than a reason:
        the spine words, most of all those just before the next one.
     6. Recase so the mark is the only capital.
 
-Step 3 is the finding. Eight word features were tested against the
-candidates Cage declined and none separates them from the ones he took, which
-is what a process with no per-word reason looks like from outside.
+Step 3 is the finding, and it is not a chance operation. It had been read
+here as one for a long time, and two measurements say it is not.
 
-A single rate will not do. Fitted to his rank distribution it is pulled apart
-by the tail, chi-square 33.9 on 5 degrees of freedom. Two components fit at
-8.1 on 3.
+The first is decisive. Walking a span he often meets a word he has already
+turned down a few words earlier, still admissible because declining a word
+spends nothing. That happened 251 times across the poem. A draw at his own
+rate would take about 105 of them. He took none, which a draw does about
+once in 10^45 tries. Whatever decides is a function of the word, asked twice
+and answering the same way.
 
-Two components are not two modes. A mode would persist, and his do not: a
-runs test on the sequence of choices puts the observed alternation within two
-standard deviations of independence at every threshold tried, z between +0.47
-and +1.68. Whatever sets his selectiveness is consulted once per letter and
-forgotten.
+The second is that it is not blind to what he has written. A candidate he
+has never marked before is taken 35% of the time against 23% for one he has
+marked already, z=+4.22, so novelty counts for something even where rule 4
+does not forbid the repeat.
 
-That is the signature of a chance operation rather than a temperament, and
-chance operations were Cage's practice for thirty years before this piece.
-This measures the shape of the draw; it does not show which procedure he
-used, and nothing here could.
+What misled this project was the pooled distribution of how many candidates
+he tries. One rate fits it at chi-square 32.7 on 5 degrees of freedom and
+two at 4.5 on 3, and a fair coin choosing between a 2/3 and a 1/3 rate fits
+with no fitted parameter at all, 12.5 on 6. That last looks exactly like a
+chance operation with two regimes. It is an artifact of pooling nine
+letters. Their rates run from 0.27 for Z to 0.60 for E, a spread of some
+seven standard errors, and they belong to the letter: split the poem in half
+and they correlate across the halves at r=+0.78. Nine fixed rates with no
+draw anywhere reproduce the pooled histogram, and fitting two components to
+that simulation returns (0.62, 0.34, 0.35) against (0.66, 0.31, 0.46) for
+Cage himself.
 
-A rate explains a distribution and never an instance. Asking why he took one
-word rather than another is asking which atom decays next.
+The ranks do still rule out any single randomiser applied per candidate: a
+fair coin scores 140.6 on 6 degrees of freedom, a die taken on 1 or 2 scores
+102.0.
+
+Three things are open. One rate per letter is itself only marginal, 40.2
+summed over 27 degrees of freedom, with O plainly off. The rates do not hold
+over the poem: every letter's share of first picks falls from the first half
+to the second, 13 points on average. And the judgement itself is not
+recovered. Eight word features were tested against the candidates he
+declined and none separates them from the ones he took, which is what a
+decision about the word in its line, rather than the word on its own, looks
+like from outside.
+
+RATES remains how walk_spine reproduces him, because a rate reproduces a
+distribution. It does not explain an instance, and nothing here does.
 """
 
 import collections
+import math
 import random
 
 import analysis
@@ -52,17 +75,15 @@ from syllables import extract_syllable_with_letter
 
 SPINE = "EZRAPOUND"
 
-# How selective he is, drawn afresh at each letter rather than held for a
-# stretch. Reading through, he takes the first thing that works; choosing, he
-# walks past two or three.
+# How readily he takes a candidate, one rate per spine letter, each fitted to
+# that letter's own choices by minimum chi-square over ranks 1-5 and 6+.
+# Fitted to all 967 of his measurable choices.
 #
-# Fitted to all 911 of his measurable choices. They were long fitted to the
-# 315 that fell inside the committed pages, which gave 0.60, 0.23 and 0.75;
-# measuring the whole poem moves them less than measuring a third of it did,
-# which is the usual way round. Treat the shape as the finding.
-READING = 0.65
-CHOOSING = 0.30
-P_READING = 0.49
+# These replace a single two-component draw, READING/CHOOSING/P_READING, that
+# described the pooled ranks well and was pooling nine letters. See the
+# module docstring, and letter_rates() for the measurement.
+RATES = {"E": 0.60, "Z": 0.27, "R": 0.56, "A": 0.59, "P": 0.39,
+         "O": 0.51, "U": 0.33, "N": 0.47, "D": 0.29}
 
 # The wings, fitted the same way and on far less data: 50 decorated spans.
 # Whether a span is decorated at all is drawn per span, and a runs test puts
@@ -83,8 +104,7 @@ def walk_spine(words, letters=319, seed=None):
     index, cursor, ranks = {}, 0, []
     for n in range(letters):
         letter = SPINE[n % len(SPINE)]
-        # Drawn per letter. The runs test says it does not carry over.
-        accept = READING if rng.random() < P_READING else CHOOSING
+        accept = RATES[letter]
         rank = 0
         for i in range(cursor, len(words)):
             if not analysis.carries(words[i], letter):
@@ -103,8 +123,8 @@ def walk_spine(words, letters=319, seed=None):
     return ranks
 
 
-def cage_ranks(words=None):
-    """Where Cage's own choice sat among the words available to him.
+def cage_choices(words=None):
+    """(spine letter, rank) for each of his choices that can be counted.
 
     The positions come from analysis.place, which assigns his whole poem at
     once under his own page references. A cursor taking the next occurrence
@@ -116,7 +136,7 @@ def cage_ranks(words=None):
                for _, line in cage.load()
                for letter, word in cage.presentations(line)]
 
-    index, cursor, ranks, last = {}, 0, [], None
+    index, cursor, out, last = {}, 0, [], None
     for n, at in analysis.place(words):
         letter = choices[n][0]
         available = [
@@ -130,12 +150,225 @@ def cage_ranks(words=None):
         # ones he passed over. 'cookfires' follows a Greek word this text
         # cannot render, and scored 441 on that alone.
         if at in available and last == n - 1:
-            ranks.append(available.index(at) + 1)
+            out.append((letter, available.index(at) + 1))
         last = n
         index.setdefault(letter, []).append(
             extract_syllable_with_letter(words[at], letter))
         cursor = at + 1
-    return ranks
+    return out
+
+
+def cage_ranks(words=None):
+    """Where his choice sat among the words available, rank only."""
+    return [rank for _, rank in cage_choices(words)]
+
+
+BINS = (1, 2, 3, 4, 5)          # and a last bin for 6 or more
+
+
+def histogram(ranks, bins=BINS):
+    counted = collections.Counter(ranks)
+    return ([counted[k] for k in bins]
+            + [sum(v for k, v in counted.items() if k > bins[-1])])
+
+
+def geometric(p, bins=BINS):
+    """Take each candidate with probability p, so rank k has (1-p)^(k-1) p."""
+    head = [p * (1 - p) ** (k - 1) for k in bins]
+    return head + [max(1e-12, 1 - sum(head))]
+
+
+def mixture(p1, p2, m, bins=BINS):
+    """Draw one of two rates with probability m, then run geometric."""
+    a, b = geometric(p1, bins), geometric(p2, bins)
+    return [m * x + (1 - m) * y for x, y in zip(a, b)]
+
+
+def chi_square(observed, probs, fitted=0):
+    """(statistic, degrees of freedom, p) for a binned distribution."""
+    n = sum(observed)
+    stat = sum((o - n * q) ** 2 / (n * q) for o, q in zip(observed, probs))
+    return stat, len(observed) - 1 - fitted, _survival(
+        stat, len(observed) - 1 - fitted)
+
+
+def _survival(x, df):
+    """P(chi-square with df exceeds x), by the usual series."""
+    if df <= 0 or x <= 0:
+        return float("nan")
+    a = df / 2
+    term = total = 1.0 / a
+    for k in range(1, 800):
+        term *= (x / 2) / (a + k)
+        total += term
+        if term < 1e-15 * total:
+            break
+    return max(0.0, 1.0 - total * math.exp(
+        -x / 2 + a * math.log(x / 2) - math.lgamma(a)))
+
+
+def _best(observed, candidates):
+    """The parameters minimising chi-square, which keeps the df honest."""
+    return min((chi_square(observed, probs)[0], params)
+               for params, probs in candidates)
+
+
+def best_geometric(observed, bins=BINS):
+    """(chi-square, p) for the single rate that fits these ranks best."""
+    return _best(observed, (((v / 500,), geometric(v / 500, bins))
+                            for v in range(5, 496)))
+
+
+def best_mixture(observed, bins=BINS):
+    """(chi-square, (p1, p2, m)) for the best two-rate draw."""
+    grid = [i / 100 for i in range(2, 99)]
+    return _best(observed, (((p1, p2, m), mixture(p1, p2, m, bins))
+                            for p1 in grid for p2 in grid if p2 < p1
+                            for m in grid))
+
+
+def letter_rates(choices=None):
+    """One rate per spine letter, each fitted to that letter alone.
+
+    Pooling the nine is what makes his ranks look like a two-component draw.
+    """
+    choices = cage_choices() if choices is None else choices
+    grouped = collections.defaultdict(list)
+    for letter, rank in choices:
+        grouped[letter].append(rank)
+    return {letter: best_geometric(histogram(ranks))[1][0]
+            for letter, ranks in grouped.items()}
+
+
+def within_letter(choices=None):
+    """Does one rate per letter account for that letter? Summed over nine."""
+    choices = cage_choices() if choices is None else choices
+    grouped = collections.defaultdict(list)
+    for letter, rank in choices:
+        grouped[letter].append(rank)
+    total = sum(best_geometric(histogram(ranks))[0]
+                for ranks in grouped.values())
+    df = len(grouped) * (len(BINS) + 1 - 1 - 1)
+    return total, df, _survival(total, df)
+
+
+def pooling(choices=None, seed=0):
+    """Nine fixed rates, no draw, pooled: does it look like two components?
+
+    Returns (his histogram, the simulation's, the two-rate fit to each).
+    """
+    choices = cage_choices() if choices is None else choices
+    rates = letter_rates(choices)
+    grouped = collections.Counter(letter for letter, _ in choices)
+    rng = random.Random(seed)
+    fake = []
+    for letter, many in grouped.items():
+        for _ in range(many):
+            rank = 1
+            while rng.random() >= rates[letter]:
+                rank += 1
+            fake.append(rank)
+    wide = (1, 2, 3, 4, 5, 6)
+    his = histogram([rank for _, rank in choices], wide)
+    theirs = histogram(fake, wide)
+    return his, theirs, best_mixture(his, wide)[1], best_mixture(theirs, wide)[1]
+
+
+def spans(words=None):
+    """(letter, the candidates he reached, the one he took) per countable choice.
+
+    A candidate is a word carrying the letter whose syllable that letter has
+    not already spent. The list runs from where the last choice left off to
+    the word he took, so it is exactly what he walked past plus his pick.
+    """
+    words = analysis.pound() if words is None else words
+    wanted = [letter for _, line in cage.load()
+              for letter, _ in cage.presentations(line)]
+    index, cursor, last, out = {}, 0, None, []
+    for n, at in analysis.place(words):
+        letter = wanted[n]
+        reached = [
+            i for i in range(cursor, at + 1)
+            if analysis.carries(words[i], letter)
+            and extract_syllable_with_letter(words[i], letter)
+            not in index.get(letter, [])
+        ]
+        if at in reached and last == n - 1:
+            out.append((letter, reached, at))
+        last = n
+        index.setdefault(letter, []).append(
+            extract_syllable_with_letter(words[at], letter))
+        cursor = at + 1
+    return words, out
+
+
+def second_copies(walked=None):
+    """Does he ever take a word he turned down a few words earlier?
+
+    Declining spends nothing, so a second copy of a declined word is still
+    admissible when he reaches it, and a draw would take it at his own rate.
+    This is the measurement that rules a chance operation out.
+
+    Returns (reached, taken, expected under his own rates).
+    """
+    words, walked = spans() if walked is None else walked
+    rates = letter_rates()
+    reached = taken = 0
+    expected = 0.0
+    for letter, candidates, his in walked:
+        before = set()
+        for i in candidates:
+            word = cage.bare(words[i])
+            if word in before:
+                reached += 1
+                expected += rates[letter]
+                taken += (i == his)
+            before.add(word)
+    return reached, taken, expected
+
+
+def novelty(walked=None):
+    """Is a word he has never marked treated differently from one he has?
+
+    Rule 4 only forbids re-presenting a letter with a spent syllable. This
+    asks the wider question, and the answer is that novelty counts.
+
+    Returns ((offered, taken) for new words, the same for ones already used).
+    """
+    words, walked = spans() if walked is None else walked
+    used = set()
+    fresh, stale = [0, 0], [0, 0]
+    for _, candidates, his in walked:
+        for i in candidates:
+            side = stale if cage.bare(words[i]) in used else fresh
+            side[0] += 1
+            side[1] += (i == his)
+        used.add(cage.bare(words[his]))
+    return tuple(fresh), tuple(stale)
+
+
+def split_half(choices=None):
+    """Do the per-letter rates replicate? Correlation between the two halves.
+
+    A rate that belongs to the letter survives the split. One that is an
+    accident of pooling does not.
+    """
+    choices = cage_choices() if choices is None else choices
+    half = len(choices) // 2
+    def firsts(part):
+        grouped = collections.defaultdict(list)
+        for letter, rank in part:
+            grouped[letter].append(rank)
+        return {letter: sum(1 for r in rs if r == 1) / len(rs)
+                for letter, rs in grouped.items()}
+    a, b = firsts(choices[:half]), firsts(choices[half:])
+    shared = sorted(set(a) & set(b))
+    xs, ys = [a[k] for k in shared], [b[k] for k in shared]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    top = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    bottom = (sum((x - mx) ** 2 for x in xs)
+              * sum((y - my) ** 2 for y in ys)) ** 0.5
+    return top / bottom, 100 * (my - mx)
 
 
 def compare(runs=40):
@@ -200,15 +433,39 @@ def independence(threshold=3, trials=8000, seed=0):
 def report():
     print("CAGE'S METHOD AS A RULE\n")
     print(__doc__.split("    1.")[1].split("Step 3 is the finding")[0].rstrip())
-    print(f"\n    reading through {100 * P_READING:.0f}% of the time, "
-          f"taking at {READING}")
-    print(f"    choosing        {100 * (1 - P_READING):.0f}% of the time, "
-          f"taking at {CHOOSING}\n")
+    choices = cage_choices()
+    print("\n    his rate, letter by letter")
+    print("      " + "  ".join(f"{k} {v:.2f}" for k, v in RATES.items()) + "\n")
     print("Running step 3 forty times against the same corpus:\n")
     print(f"  {'rank':<8}{'the rule':<14}{'Cage':<14}")
     rows = compare()
     for rank, (model, his) in rows.items():
         print(f"  {rank:<8}{model:<14.1f}{his:<14.1f}")
+
+    print("\nIS THE RATE A DRAW, OR THE LETTER?\n")
+    wide = (1, 2, 3, 4, 5, 6)
+    obs = histogram([r for _, r in choices], wide)
+    for name, probs, fitted in (
+            ("a fair coin per candidate", geometric(0.5, wide), 0),
+            ("a die taken on 1 or 2", geometric(1 / 3, wide), 0),
+            ("one rate, fitted", geometric(best_geometric(obs, wide)[1][0], wide), 1),
+            ("a coin between 2/3 and 1/3", mixture(2 / 3, 1 / 3, 0.5, wide), 0),
+            ("two rates, fitted", mixture(*best_mixture(obs, wide)[1], bins=wide), 3)):
+        stat, df, pv = chi_square(obs, probs, fitted)
+        print(f"  {name:<28} chi-square {stat:6.1f} on {df} df   p={pv:.3f}")
+    his, theirs, fit_his, fit_sim = pooling(choices)
+    print("\n  rank          " + "".join(f"{k:>6}" for k in (1, 2, 3, 4, 5, "6+")))
+    print("  Cage          " + "".join(f"{v:>6}" for v in his))
+    print("  nine rates    " + "".join(f"{v:>6}" for v in theirs))
+    print(f"\n  two components fitted to Cage          {tuple(round(x, 2) for x in fit_his)}")
+    print(f"  two components fitted to nine rates    {tuple(round(x, 2) for x in fit_sim)}")
+    print("  -> the two components are the nine letters being pooled")
+    r, drift = split_half(choices)
+    stat, df, pv = within_letter(choices)
+    print(f"\n  per-letter rates across the two halves  r={r:+.2f}")
+    print(f"  one rate per letter                     "
+          f"chi-square {stat:.1f} on {df} df, p={pv:.3f}")
+    print(f"  shift in first picks, half to half      {drift:+.0f} points")
 
     print("\nDOES HIS SELECTIVENESS CARRY OVER BETWEEN LETTERS?\n")
     for threshold in (2, 3, 4, 5, 7):

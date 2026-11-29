@@ -152,19 +152,20 @@ def select_wing_words(candidates, mode, rng=None):
     return [word for _, word in sorted(chosen)]
 
 
-def _take_this_one(rng):
+def _take_this_one(rng, letter):
     """Does he take this candidate, or read on?
 
-    Measured from his own text: how selective he is varies, and it is drawn
-    afresh at every candidate rather than held for a stretch. In SHOW_ALL the
-    draw is skipped, because that mode answers what the rule allowed.
+    Cage judged the word; this draws instead, at the rate words carrying
+    that letter passed his judgement. It reproduces the distribution of how
+    many candidates he tried and says nothing about which one he took. In
+    SHOW_ALL the draw is skipped, because that mode answers what the rule
+    allowed rather than what he did.
     """
     if WING_MODE != "CAGE":
         return True
     import model
 
-    rate = model.READING if rng.random() < model.P_READING else model.CHOOSING
-    return rng.random() < rate
+    return rng.random() < model.RATES[letter]
 
 
 def generate_mesostic(spine_out=None, seed=0):
@@ -234,7 +235,7 @@ def generate_mesostic(spine_out=None, seed=0):
         if current_letter in word.upper():
             syllable = extract_syllable_with_letter(word, current_letter)
             if syllable not in syllable_index.get(current_letter, []) \
-                    and _take_this_one(rng):
+                    and _take_this_one(rng, current_letter):
                 # Found spine word!
                 spine_word = capitalize_letter(word, current_letter)
 
