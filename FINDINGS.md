@@ -9,7 +9,7 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 | 1 | Read the source once, forward, never returning             | his references climb 3 to 781 with no backward step                                                                                    | certain                    |
 | 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                                                                                              | certain                    |
 | 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R                                                                                      | certain                    |
-| 4 | Never present a letter with a syllable already spent on it | 1040 presentations, no reuse                                                                                                           | certain                    |
+| 4 | Never present a letter with a syllable already spent on it | 1040 presentations, no reuse; it blocks 12% of the words carrying a letter at the start and 43% at the end                             | certain                    |
 | 5 | Between two spine letters, print no word carrying either   | 550 of 553 printed wing words                                                                                                          | certain, 3 slips           |
 | 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                                                                                           | certain                    |
 | 7 | Of the words that could present a letter, take one         | he tries them in order and takes the first that will do; 251 second copies of a word he had just declined, none taken                  | certain, criterion unknown |
@@ -31,6 +31,28 @@ Two sentences, in a six-line note on page 109. He does not claim the method as h
 > I kept an index of the syllables used to present a given letter of the name and I did not permit repetition of these syllables.
 
 The first governs the page, not the reading. He walks past forbidden words without printing them: nine of the seventeen source spans between his first eighteen spine words contain a word carrying a letter he could not print, `Pallor` and `upon` among them. Read as a claim about the source text it would be false of his own work.
+
+## What rule 4 costs him
+
+He states the index as a prohibition and it works as a tax. A syllable is spent for good, so the share of the words carrying a letter that he may no longer use only grows: **12%** of them in the first tenth of the poem against **43%** in the last, as the index fills from 5 spent syllables a letter to 109.
+
+A blocked word is not a candidate he turns down, it is one he never meets. So this does not change how many usable words he tries, which stays flat over the whole poem, t=+1.1 against position. It changes how far he has to read to meet them, which climbs, t=+3.8, and the blocked share climbs hardest of all, t=+10.2. Blocked share against reading distance is t=+11.5.
+
+| letter | median words travelled, first half to second | blocked by rule 4 |
+| ------ | -------------------------------------------- | ----------------- |
+| E      | 3 to 5                                       | 19% to 37%        |
+| R      | 5 to 6                                       | 8% to 27%         |
+| A      | 4 to 8                                       | 26% to 52%        |
+| N      | 5 to 7                                       | 23% to 34%        |
+| O      | 6 to 7                                       | 38% to 46%        |
+| D      | 18 to 21                                     | 15% to 25%        |
+| U      | 17 to 21                                     | 14% to 20%        |
+| P      | 26 to 38                                     | 12% to 22%        |
+| Z      | 554 to 857                                   | 42% to 43%        |
+
+Every letter travels further in the second half than the first. Z is the extreme and starts already saturated: Pound has so few distinct z-syllables that Cage exhausts them almost at once, and a Z costs him a median 554 words of reading before the poem is half done and 857 after.
+
+This is the answer to why his reach grows through the book. It is his own rule closing in, not a change of mind, and it is a separate thing from both the judgement of step 7 and the falling-off of first picks, which is Pound's text getting harder. `model.rule_four_cost()` is the measurement.
 
 ## Rule 7, which word presents a letter
 

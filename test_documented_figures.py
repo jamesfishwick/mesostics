@@ -199,6 +199,20 @@ class TestCageFigures:
         assert_claimed(f"**{100 * old_k / old_n:.0f}%**",
                        "already-marked candidates he takes", "FINDINGS.md")
 
+    def test_rule_4_is_what_makes_his_reach_grow(self):
+        """His index blocks more as it fills: distance climbs, tries do not."""
+        import model
+
+        early, late, blocked_t, distance_t, tried_t = model.rule_four_cost()
+        assert blocked_t > 8 and distance_t > 3, (
+            f"blocked t={blocked_t:.1f}, distance t={distance_t:.1f}")
+        assert abs(tried_t) < 2, (
+            f"how many he tries should not trend; t={tried_t:.1f}")
+        assert_claimed(f"**{100 * early:.0f}%**", "candidates blocked early",
+                       "FINDINGS.md")
+        assert_claimed(f"**{100 * late:.0f}%**", "candidates blocked late",
+                       "FINDINGS.md")
+
     def test_the_drift_is_the_source_not_him(self):
         """His first picks fall off, but mostly because Pound gets harder."""
         import model

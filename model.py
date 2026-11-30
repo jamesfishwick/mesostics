@@ -383,6 +383,63 @@ def drift(walked=None):
     return falling(took_first), falling(plain), len(plain)
 
 
+def rule_four_cost(words=None):
+    """What his own index costs him as the poem goes on.
+
+    Rule 4 spends a syllable for good, so the share of the words carrying a
+    letter that he may no longer use only grows: 12% of them in the first
+    tenth of the poem against 43% in the last, as the index fills from 5
+    spent syllables a letter to 109. A blocked word is not a candidate he
+    turns down, it is one he never meets, so this does not change how many
+    usable words he tries. It changes how far he must read to meet them.
+
+    That is the answer to why his reach grows. It is his own rule closing in,
+    not a change of mind.
+
+    Returns (blocked share early, blocked share late, t for blocked share
+    against position, t for log distance against position, t for how many
+    candidates he tried against position).
+    """
+    import syllables  # noqa: F401  (kept parallel with the other measurements)
+
+    words = analysis.pound() if words is None else words
+    wanted = [letter for _, line in cage.load()
+              for letter, _ in cage.presentations(line)]
+    index, cursor, last, rows = {}, 0, None, []
+    for n, at in analysis.place(words):
+        letter = wanted[n]
+        reach = range(cursor, at + 1)
+        carries = [i for i in reach if analysis.carries(words[i], letter)]
+        spent = {i for i in carries
+                 if extract_syllable_with_letter(words[i], letter)
+                 in index.get(letter, [])}
+        free = [i for i in carries if i not in spent]
+        if at in free and last == n - 1:
+            rows.append((at - cursor + 1, free.index(at) + 1,
+                         len(spent), len(carries)))
+        last = n
+        index.setdefault(letter, []).append(
+            extract_syllable_with_letter(words[at], letter))
+        cursor = at + 1
+
+    def student(ys):
+        n = len(ys)
+        xs = list(range(n))
+        mx, my = sum(xs) / n, sum(ys) / n
+        top = sum((a - mx) * (b - my) for a, b in zip(xs, ys))
+        bottom = (sum((a - mx) ** 2 for a in xs)
+                  * sum((b - my) ** 2 for b in ys)) ** 0.5
+        r = top / bottom
+        return r * math.sqrt((n - 2) / max(1e-12, 1 - r * r))
+
+    tenth = len(rows) // 10
+    share = lambda part: sum(r[2] for r in part) / sum(r[3] for r in part)
+    blocked = [r[2] / r[3] for r in rows if r[3]]
+    return (share(rows[:tenth]), share(rows[-tenth:]), student(blocked),
+            student([math.log(r[0]) for r in rows]),
+            student([float(r[1]) for r in rows]))
+
+
 def split_half(choices=None):
     """Do the per-letter rates replicate? Correlation between the two halves.
 
