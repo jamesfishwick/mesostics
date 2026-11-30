@@ -97,6 +97,11 @@ _ONSETS = frozenset({
 })
 
 
+# Letter pairs that spell one sound. A cut inside one of these is always
+# wrong, however the surrounding rules fall out.
+_DIGRAPHS = frozenset({"sh", "ch", "th", "ph", "wh", "gh", "ck", "ng"})
+
+
 def _max_onset_split(word):
     """Cut between vowel groups, giving each syllable the longest legal onset.
 
@@ -114,21 +119,32 @@ def _max_onset_split(word):
         if not run:
             cuts.append(current.end())
             continue
+        lower = run.lower()
+        # A doubled consonant splits between its halves whatever follows it.
+        # Checking this only for a two-letter run left "litt-le", whose "le"
+        # then collided with the "le" of "levity" in the syllable index.
+        if len(run) >= 2 and lower[0] == lower[1] and lower[0] not in "aeiouy":
+            cuts.append(current.end() + 1)
+            continue
         # Longest tail of the run that can open the next syllable, but never
         # the whole run when that would leave the previous syllable open on a
         # doubled consonant ("hap-py", not "ha-ppy").
         onset = 0
         for size in range(min(3, len(run)), 0, -1):
-            tail = run[-size:]
+            tail = lower[-size:]
             # A medial "s" closes the syllable before rather than opening the
             # next, but only when nothing else would close it: "mis-ter" and
             # "as-tro-naut", against "ham-ster" where the m already does.
-            if size > 1 and tail[0].lower() == "s" and size == len(run):
+            # "sh" is exempt: it is one pair of letters for one sound, and
+            # tearing it gave "was-hing-ton", whose "was" then collided with
+            # the word "was".
+            if (size > 1 and tail[0] == "s" and size == len(run)
+                    and tail not in _DIGRAPHS):
                 continue
-            if size == 1 or tail.lower() in _ONSETS:
-                # A doubled consonant splits: "hap-py", never "ha-ppy".
-                if size == len(run) and len(run) == 2 and run[0].lower() == run[1].lower():
-                    continue
+            # Never cut inside a digraph for the same reason.
+            if size < len(run) and lower[len(run) - size - 1:len(run) - size + 1] in _DIGRAPHS:
+                continue
+            if size == 1 or tail in _ONSETS:
                 onset = size
                 break
         cuts.append(following.start() - onset)
@@ -318,6 +334,55 @@ def _syllabify_normalized(normalized):
     if len(richest) > target:
         return tuple(_merge_to_count(richest, target))
     return tuple(_split_vowel_runs(richest, target))
+
+
+def syllabify_coda(word):
+    """The same word cut the other way, as a control and nothing more.
+
+    Maximal onset gives a lone consonant between two vowels to the syllable
+    that follows: "gla-zes", "bea-ring". The other convention gives it to the
+    syllable before: "glaz-es", "bear-ing". Both are defensible and Cage did
+    not say which he used, so a claim that rests on one of them is really a
+    claim about this project.
+
+    It exists so rule_four_lapses can tell a repeat he actually made from one
+    our cutting invented. It is a worse splitter than the default -- 24 of
+    the 37 hand-checked words against 37 -- so nothing else should call it.
+    """
+    normalized = normalize(word)
+    if not normalized:
+        return [word.lower()]
+    groups = list(re.finditer(r"[aeiouy]+", normalized))
+    if len(groups) < 2:
+        return [normalized]
+    cuts = []
+    for current, following in zip(groups, groups[1:]):
+        run = normalized[current.end():following.start()]
+        if len(run) == 1:
+            cuts.append(following.start())
+        else:
+            cuts.append(following.start() - _onset_length(run))
+    parts, start = [], 0
+    for cut in cuts:
+        parts.append(normalized[start:cut])
+        start = cut
+    parts.append(normalized[start:])
+    return [p for p in parts if p]
+
+
+def _onset_length(run):
+    """How much of a consonant run can open the next syllable."""
+    lower = run.lower()
+    for size in range(min(3, len(run)), 0, -1):
+        tail = lower[-size:]
+        if (size > 1 and tail[0] == "s" and size == len(run)
+                and tail not in _DIGRAPHS):
+            continue
+        if size == 1 or tail in _ONSETS:
+            if size == len(run) and len(run) == 2 and lower[0] == lower[1]:
+                continue
+            return size
+    return 0
 
 
 def syllable_count(word):

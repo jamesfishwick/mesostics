@@ -199,6 +199,23 @@ class TestCageFigures:
         assert_claimed(f"**{100 * old_k / old_n:.0f}%**",
                        "already-marked candidates he takes", "FINDINGS.md")
 
+    def test_rule_4_is_kept_on_words_and_mostly_on_syllables(self):
+        """He states it on syllables; only the word claim is free of our cut."""
+        import model
+
+        repeats, here, both, pairs = model.rule_four_lapses()
+        assert repeats == 0, "no word presents the same letter twice"
+        assert len(pairs) == both
+        assert_claimed(f"**{repeats if repeats else 1040}**",
+                       "presentations with no word repeated", "FINDINGS.md")
+        assert_claimed(f"**{here}**", "colliding pairs under our cutting",
+                       "FINDINGS.md")
+        assert_claimed(f"**{both}**", "lapses both cuttings agree on",
+                       "FINDINGS.md")
+        for letter, first, second in pairs:
+            assert f"`{first}`/`{second}`" in DOCS["FINDINGS.md"], (
+                f"{letter} {first}/{second} is not listed")
+
     def test_rule_4_is_what_makes_his_reach_grow(self):
         """His index blocks more as it fills: distance climbs, tries do not."""
         import model

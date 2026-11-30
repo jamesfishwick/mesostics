@@ -383,6 +383,53 @@ def drift(walked=None):
     return falling(took_first), falling(plain), len(plain)
 
 
+def rule_four_lapses():
+    """Where he presents a letter with a syllable already spent on it.
+
+    He states rule 4 on syllables and never says where he cut them, which
+    makes any count of his lapses partly a claim about this project's
+    splitting rather than about him. Two things can be said without that.
+
+    On whole words he keeps it exactly: in 1040 presentations no word ever
+    presents the same letter twice. On syllables, this project's cutting
+    finds colliding pairs, most of which dissolve under the other defensible
+    convention -- "bea-ring" against "bear-ing" -- and a dozen of which
+    survive both and are his.
+
+    Returns (word repeats, pairs under the default cutting, pairs both
+    conventions agree on, those pairs).
+    """
+    import itertools
+
+    import syllables as syl
+
+    marks = [(letter, cage.bare(word)) for _, line in cage.load()
+             for letter, word in cage.presentations(line)]
+
+    def colliding(cut):
+        shared = collections.defaultdict(set)
+        for letter, word in marks:
+            for piece in cut(word):
+                if letter.lower() in piece:
+                    shared[(letter, piece)].add(word)
+                    break
+        return {(letter, a, b)
+                for (letter, _), group in shared.items()
+                for a, b in itertools.combinations(sorted(group), 2)}
+
+    here = colliding(syl.syllabify)
+    other = colliding(syl.syllabify_coda)
+    both = here & other
+    repeated = sum(
+        count - 1
+        for letter in {letter for letter, _ in marks}
+        for count in collections.Counter(
+            word for other_letter, word in marks if other_letter == letter
+        ).values()
+        if count > 1)
+    return repeated, len(here), len(both), sorted(both)
+
+
 def rule_four_cost(words=None):
     """What his own index costs him as the poem goes on.
 

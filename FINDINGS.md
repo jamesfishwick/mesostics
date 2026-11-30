@@ -4,17 +4,17 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 
 ## The rule set
 
-| # | rule                                                       | evidence                                                                                                                               | standing                   |
-| - | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| 1 | Read the source once, forward, never returning             | his references climb 3 to 781 with no backward step                                                                                    | certain                    |
-| 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                                                                                              | certain                    |
-| 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R                                                                                      | certain                    |
-| 4 | Never present a letter with a syllable already spent on it | 1040 presentations, no reuse; it blocks 12% of the words carrying a letter at the start and 43% at the end                             | certain                    |
-| 5 | Between two spine letters, print no word carrying either   | 550 of 553 printed wing words                                                                                                          | certain, 3 slips           |
-| 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                                                                                           | certain                    |
-| 7 | Of the words that could present a letter, take one         | he tries them in order and takes the first that will do; 251 second copies of a word he had just declined, none taken                  | certain, criterion unknown |
-| 8 | Of the words you may print beside it, print some           | a draw made per span                                                                                                                   | **modelled**               |
-| 9 | A Greek letter presents the Latin letter it transliterates | nine times, seven letters: `ἄΡχηγε` R, `ϑΥγάτηρ` `αὝξει` U, `ἐΠι` P, `ἐλϑΟν` `askΌs` `σΟφία` O, `ἐλληνίξοΝτας` `τῶΝ` N, `ἀσφαλίΖειν` Z | certain                    |
+| # | rule                                                       | evidence                                                                                                                                                                   | standing                                 |
+| - | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 1 | Read the source once, forward, never returning             | his references climb 3 to 781 with no backward step                                                                                                                        | certain                                  |
+| 2 | Spell EZRAPOUND down the page, four letters then five      | 112 EZRA lines, 110 POUND                                                                                                                                                  | certain                                  |
+| 3 | A word may present two letters at once                     | once, in Pound's `Ritz-Carlton`, carrying Z and R                                                                                                                          | certain                                  |
+| 4 | Never present a letter with a syllable already spent on it | no word presents the same letter twice in 1040; on syllables 13 lapses survive both cuttings; it blocks 12% of the words carrying a letter at the start and 43% at the end | certain on words, 13 lapses on syllables |
+| 5 | Between two spine letters, print no word carrying either   | 550 of 553 printed wing words                                                                                                                                              | certain, 3 slips                         |
+| 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                                                                                                                               | certain                                  |
+| 7 | Of the words that could present a letter, take one         | he tries them in order and takes the first that will do; 251 second copies of a word he had just declined, none taken                                                      | certain, criterion unknown               |
+| 8 | Of the words you may print beside it, print some           | a draw made per span                                                                                                                                                       | **modelled**                             |
+| 9 | A Greek letter presents the Latin letter it transliterates | nine times, seven letters: `ἄΡχηγε` R, `ϑΥγάτηρ` `αὝξει` U, `ἐΠι` P, `ἐλϑΟν` `askΌs` `σΟφία` O, `ἐλληνίξοΝτας` `τῶΝ` N, `ἀσφαλίΖειν` Z                                     | certain                                  |
 
 Rule 1 looked for a long time as though it had one exception, a reference falling from 421 to 2. It is not an exception. Those seven lines are Italian, drawn from Cantos LXXII and LXXIII, which New Directions printed with their own pagination; he reads them where they sit and rejoins the main sequence at 425. Set that excursion aside and his references never once go back.
 
@@ -31,6 +31,18 @@ Two sentences, in a six-line note on page 109. He does not claim the method as h
 > I kept an index of the syllables used to present a given letter of the name and I did not permit repetition of these syllables.
 
 The first governs the page, not the reading. He walks past forbidden words without printing them: nine of the seventeen source spans between his first eighteen spine words contain a word carrying a letter he could not print, `Pallor` and `upon` among them. Read as a claim about the source text it would be false of his own work.
+
+## Does he keep rule 4?
+
+He states it on syllables and never says where he cuts them, so any count of his lapses is partly a claim about this project's splitting rather than about him. Two things can be said without that.
+
+On whole words he keeps it exactly. In **1040** presentations no word ever presents the same letter twice. Not once.
+
+On syllables it depends on the cut. Maximal onset, the convention here, gives a lone consonant between two vowels to the syllable that follows: `bea-ring`, `gla-zes`. The other defensible convention gives it to the syllable before: `bear-ing`, `glaz-es`. Under ours there are **94** colliding pairs; most dissolve under the other, and **13** survive both and are his:
+
+`aldington`/`also`, `coinage`/`menage`, `parecchio`/`parents`, `fumbled`/`troubled`, `over`/`poverty`, `sterling`/`whirling`, `gemisto`/`to`, `pancreas`/`panties`, `pie`/`pietri`, `pit`/`pitching`, `princes`/`printed`, `bonzes`/`bonzesses`, `civilizing`/`colonizing`.
+
+This table read "1040 presentations, no reuse" until the claim was checked, and nothing recomputed it. `syllables.syllabify_coda` exists as the control and nothing else should call it; it is the worse splitter, 24 of the 37 hand-checked words against 37. Two faults in the better one were found the same way and mended: `litt-le` for `lit-tle`, whose `le` collided with the `le` of `levity`, and `was-hing-ton` for `wa-shing-ton`, whose `was` collided with the word `was`.
 
 ## What rule 4 costs him
 
@@ -83,7 +95,7 @@ Two things stay open. One rate per letter is itself only marginal, 40.2 summed o
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 
-One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 176 spans of 277, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
+One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 175 spans of 276, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
 
 ## Where he slipped
 
@@ -141,7 +153,7 @@ DECLINED is the column that matters. His stated rules forbade none of those 354 
 
 ## The texts
 
-`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **1006** of his 1040 spine choices, and of those this implementation would pick his word **459 (46%)** of the time, measured with the cursor anchored to his position at each step.
+`corpus/cantos_pp3-152.txt` is printed pages 3 to 152 of the New Directions _Cantos_, Cantos I to XXX, 28,365 words, from an Internet Archive scan. Those cantos were published in 1925 and 1930 and are out of US copyright. His margin references map to the scan by a constant offset of 8, confirmed at printed pages 11, 179 and 328 by finding his own words there; by page 472 the offset is 28, and that drift begins well past 152. Accuracy over the stretch where a hand-typed text exists for comparison is 99.5%. They cover **1008** of his 1040 spine choices, and of those this implementation would pick his word **461 (46%)** of the time, measured with the cursor anchored to his position at each step.
 
 The whole of it is on disk as `reference/cantos_full_djvu.txt`, outside version control because pages 153 onward are still in copyright. It is a second scan and a worse one. Over printed pages 3 to 152, where both texts cover the same words, the two agree on **95.9%** of them, and **94.5%** of the 1040 words Cage took can be found in it anywhere, which the corrections below take to 100%. Its characteristic fault is reading `ri` and `in` as `m` and `n`, so `brings` arrives as `bnngs`: a standalone `m` occurs **69** times per 10,000 words where the cleaner text has none in 28,365, and `in` is short by about as much. That is why one word is dropped from a slip's alternatives. It is not the only repair: see the section below.
 
