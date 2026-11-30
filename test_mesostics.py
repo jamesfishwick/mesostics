@@ -245,3 +245,39 @@ class TestTrailingRightWing:
             warnings.simplefilter("ignore")
             lines = mesostics.generate_mesostic()
         assert lines == ["thEn [with]"]
+
+def test_a_word_once_refused_is_never_taken(monkeypatch):
+    """A refusal sticks, because declining a word spends nothing.
+
+    Rule 4 only spends a syllable when he takes it, so a word he turned
+    down comes round still admissible. Cage reached a second copy of one
+    251 times and took it none; drawing afresh on every copy takes about a
+    hundred of them, which is what made his choosing look like a coin.
+    """
+    import random
+
+    monkeypatch.setattr(mesostics, "WING_MODE", "CAGE")
+    refused, rng = {}, random.Random(1)
+    verdicts = [mesostics._take_this_one(rng, "E", "the", refused)
+                for _ in range(200)]
+    assert False in verdicts, "the draw should decline it at least once"
+    after = verdicts.index(False)
+    assert not any(verdicts[after:]), "once refused, refused for good"
+    assert "the" in refused["E"]
+
+
+def test_a_refusal_is_remembered_per_letter(monkeypatch):
+    """The same word may still present a different letter of the spine."""
+    import random
+
+    import model
+
+    monkeypatch.setattr(mesostics, "WING_MODE", "CAGE")
+    # Z always accepts here, so a refusal carried over from E is the only
+    # thing that could make this fail. Drawing in a loop would not test it:
+    # the first refusal now sticks, so repeated calls are one chance, not many.
+    monkeypatch.setitem(model.RATES, "Z", 1.0)
+    refused = {"E": {"bronze"}}
+    rng = random.Random(0)
+    assert mesostics._take_this_one(rng, "E", "bronze", refused) is False
+    assert mesostics._take_this_one(rng, "Z", "bronze", refused) is True

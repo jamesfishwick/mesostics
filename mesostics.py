@@ -152,7 +152,7 @@ def select_wing_words(candidates, mode, rng=None):
     return [word for _, word in sorted(chosen)]
 
 
-def _take_this_one(rng, letter):
+def _take_this_one(rng, letter, word, refused):
     """Does he take this candidate, or read on?
 
     Cage judged the word; this draws instead, at the rate words carrying
@@ -160,12 +160,26 @@ def _take_this_one(rng, letter):
     many candidates he tried and says nothing about which one he took. In
     SHOW_ALL the draw is skipped, because that mode answers what the rule
     allowed rather than what he did.
+
+    The draw is made once per word, not once per sighting. Declining a word
+    spends nothing under rule 4, so a second copy of it comes round still
+    admissible, and Cage reached one 251 times and took it none: having
+    turned a word down he had turned it down. Re-drawing on every copy, as
+    this did, takes about 105 of them and makes him look like a coin.
+    `refused` carries that memory, one set per letter.
     """
     if WING_MODE != "CAGE":
         return True
     import model
 
-    return rng.random() < model.RATES[letter]
+    seen = refused.setdefault(letter, set())
+    plain = word.lower()
+    if plain in seen:
+        return False
+    if rng.random() < model.RATES[letter]:
+        return True
+    seen.add(plain)
+    return False
 
 
 def generate_mesostic(spine_out=None, seed=0):
@@ -177,6 +191,7 @@ def generate_mesostic(spine_out=None, seed=0):
     rng = random.Random(seed)
     syllable_index = {}  # {letter: [used_syllables]}
     blocked = {}  # {letter: [syllables rejected because already indexed]}
+    refused = {}  # {letter: {words turned down, never taken on a later sighting}}
     result_lines = []  # Each element is a complete line
     current_letter_idx = 0
     previous_letter = None  # Track the spine letter we just used
@@ -235,7 +250,7 @@ def generate_mesostic(spine_out=None, seed=0):
         if current_letter in word.upper():
             syllable = extract_syllable_with_letter(word, current_letter)
             if syllable not in syllable_index.get(current_letter, []) \
-                    and _take_this_one(rng, current_letter):
+                    and _take_this_one(rng, current_letter, word, refused):
                 # Found spine word!
                 spine_word = capitalize_letter(word, current_letter)
 
