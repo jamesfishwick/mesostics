@@ -12,8 +12,8 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 | 4 | Never present a letter with a syllable already spent on it | no word presents the same letter twice in 1040; on syllables 13 lapses survive both cuttings; it blocks 12% of the words carrying a letter at the start and 43% at the end | certain on words, 13 lapses on syllables |
 | 5 | Between two spine letters, print no word carrying either   | 550 of 553 printed wing words                                                                                                                                              | certain, 3 slips                         |
 | 6 | Recase, so the mark is the only capital                    | `And`→`and`, `Pluto`→`plUto`                                                                                                                                               | certain                                  |
-| 7 | Of the words that could present a letter, take one         | he tries them in order and takes the first that will do; 251 second copies of a word he had just declined, none taken                                                      | certain, criterion unknown               |
-| 8 | Of the words you may print beside it, print some           | a draw made per span                                                                                                                                                       | **modelled**                             |
+| 7 | Of the words that could present a letter, take one         | he tries them in order and takes the first that will do; nine rates, 0.27 to 0.60, replicating at r=+0.78, and novelty worth z=+4.22                                       | not one draw; what it is, open           |
+| 8 | Of the words you may print beside it, print some           | rule 5 settles 110 spans alone; of the 930 left he decorates 458, and the same repeat test that strains rule 7 finds nothing here, z=+0.99                                 | **a draw per span**                      |
 | 9 | A Greek letter presents the Latin letter it transliterates | nine times, seven letters: `ἄΡχηγε` R, `ϑΥγάτηρ` `αὝξει` U, `ἐΠι` P, `ἐλϑΟν` `askΌs` `σΟφία` O, `ἐλληνίξοΝτας` `τῶΝ` N, `ἀσφαλίΖειν` Z                                     | certain                                  |
 
 Rule 1 looked for a long time as though it had one exception, a reference falling from 421 to 2. It is not an exception. Those seven lines are Italian, drawn from Cantos LXXII and LXXIII, which New Directions printed with their own pagination; he reads them where they sit and rejoins the main sequence at 425. Set that excursion aside and his references never once go back.
@@ -87,11 +87,13 @@ This is the weaker of the measurements here. Depletion, position in the poem and
 
 ## Rule 7, which word presents a letter
 
-Not drawn at all. He tries the words carrying the letter in the order he meets them and takes the first that will do.
+He tries the words carrying the letter in the order he meets them and takes the first that will do. How far he gets is what this can measure.
 
-Two measurements say so, and the first is decisive. Walking a span he often meets a word he turned down a few words earlier, still admissible because declining a word spends nothing. That happens **251** times across the poem and a draw at his own rate would take about 105 of them. He takes **none**, which a draw manages about once in 10^45 tries. Whatever decides is a function of the word, asked twice and answering the same way.
+Two things hold. His rate is not one rate: the nine letters run from **0.27** for Z to **0.60** for E, a spread of some seven standard errors, and they belong to the letter rather than to noise, correlating at r=+0.78 across the halves of the poem. And it is not memoryless: a candidate he has never marked is taken **35%** of the time against **23%** for one he has marked already, z=+4.22, which rule 4 does not account for.
 
-The second is that the decision is not blind to what he has already written. A candidate he has never marked before is taken **35%** of the time against **23%** for one he has marked already, z=+4.22. Rule 4 only forbids re-presenting a letter with a spent syllable; this is wider than that, and it is a preference rather than a rule.
+So a single randomiser is out. Nine draws with a memory are not, and nothing here separates those from a reader deciding.
+
+Within one span he never takes a word he turned down a few words earlier: **251** sightings, none taken. This document called that decisive and it is not. A word can only be a second copy if he passed the first, so the set selects for words he passes, and those are words he takes 2% of the time on a first sighting against 37% for first sightings at large. Scored at each word's own rate the expectation is 4.2 rather than 105, and taking none of them is p=0.016. The selection it cannot correct for makes even that generous.
 
 How many he tries is small and steady while the reading distance is not. The median is one candidate for E, R and O and three for Z, and that covers four words of Pound for E against nearly six hundred for Z. He is counting auditions, not pages.
 
@@ -132,6 +134,26 @@ The rule only forbids, so what it asked of him was to pass the word and print on
 
 A slip is placed back in Pound by its line's whole spine sequence and not by the word itself. One `in` matches hundreds of places; five marks in order pin each of these lines to a stretch of 40 source words or fewer, and the span is what makes the alternatives measurable.
 
+## Rule 8, what he prints beside a mark
+
+Rule 5 settles **110** of the 1040 spans by itself: it forbids every word lying between the two marks and the gap has to be bare. Of the **930** where he had any choice he decorated **458**, which is about half. This document said one span in six for a long time. That figure came from `trace.printed_wings`, which read each line on its own and so dropped every line's trailing words, and which counted capitalised tokens as marks when four of his tokens carry two, so that from mark 757 onward every wing was read off a later mark's span.
+
+A wing is short. The median is **1** word, the longest he wrote is **6**, and one rate fits the lengths at chi-square 5.9 on 3 degrees of freedom, where this project carried two.
+
+It hugs the mark. Of the wing words whose source position is certain, **83%** sit in the outer fifths of their span and **65%** immediately beside a spine word:
+
+| distance from the nearest mark | share |
+| ------------------------------ | ----- |
+| 1 word                         | 65%   |
+| within 2                       | 83%   |
+| within 3                       | 87%   |
+
+The span between two marks holds the right wing of the first and the left wing of the second, and its middle belongs to neither, so both ends are crowded and the centre is empty. This was recorded as a preference for the end of the span, which is what you see if you measure only the last fifth.
+
+The decision looks like a draw, which rule 7's does not. Taking the words that sat next to a mark and that rule 5 allowed, he printed 35% of them; of the 112 spellings offered more than once, 33 were never printed where an independent draw predicts 28.8, z=+0.99. The same statistic on rule 7 gives z=+1.39. Neither is significant, and the honest reading is that this test has no power to separate them, not that the wings are settled.
+
+Whether to decorate does not carry over from one span to the next: a runs test over the 930 spans where he had a choice gives z=+0.20. Over the first 200 lines alone it gives -2.19, which is what made this worth checking twice.
+
 ## Two claims his text denies
 
 **A 45-character limit per wing.** The README takes it from two secondary sources and the generator applied it on every mode until this was measured. Against his own 481 non-empty wings:
@@ -156,9 +178,9 @@ It never binds. Reading it as a rule gets his practice backwards: what needs exp
 | DECLINED | it could have presented the letter sought, and he walked past it | 354   |
 | SPENT    | it carries the letter sought, but that syllable was used         | 63    |
 | BLOCKED  | it carries one of the two letters in play                        | 4,250 |
-| PASSED   | the rule allowed it as a wing and he did not print it            | 6,347 |
-| PRINTED  | the rule allowed it as a wing and he printed it                  | 29    |
-| TIED     | the span holds several spelt alike, one of which he printed      | 64    |
+| PASSED   | the rule allowed it as a wing and he did not print it            | 6,295 |
+| PRINTED  | the rule allowed it as a wing and he printed it                  | 76    |
+| TIED     | the span holds several spelt alike, one of which he printed      | 69    |
 
 Every decision he made is recoverable. The rule forces 38% of the words by forbidding them or having spent their syllable; alignment places the rest, since the words he printed appear in source order and embed into the span's allowed words as a subsequence. TIED is open provenance rather than an open decision: where his wing holds one `with` and the span holds ten, both counts come from his text and the two readings give the same line.
 

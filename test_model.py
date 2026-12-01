@@ -47,14 +47,17 @@ def test_one_rate_cannot_do_it(rows):
 
 
 def test_he_never_takes_a_word_he_just_declined():
-    """The measurement that rules a chance operation out.
+    """True, and worth much less than it was once reported to be.
 
-    A second copy of a declined word is still admissible, so a draw at his
-    own rate would take about a hundred of them. He takes none.
+    The letter's own rate is the wrong null: a word can only be a second
+    copy if he passed the first, so the set selects for words he passes.
     """
-    reached, taken, expected = model.second_copies()
+    reached, taken, naive, careful = model.second_copies()
     assert (reached, taken) == (251, 0)
-    assert expected > 100, "a draw would have taken about a hundred"
+    assert naive > 100, "scored at the letter's rate it looks overwhelming"
+    assert careful < 6, (
+        "scored at each word's own rate it is a handful: "
+        f"{careful:.1f} expected")
 
 
 def test_he_prefers_a_word_he_has_not_marked():
@@ -110,22 +113,31 @@ def test_selectiveness_does_not_carry_over():
 
 
 class TestWings:
-    """The wings, measured the same way as the spine and on far less data."""
+    """The wings, over the whole poem rather than a slice of it."""
 
     def test_decorating_a_span_is_decided_per_span(self):
-        """A mood would persist across neighbouring spans. This does not."""
+        """A mood would persist across neighbouring spans. This does not.
+
+        Over the first 200 lines alone this reads z=-2.19 and looks like
+        clustering. It is a slice: the whole poem gives +0.20.
+        """
         import random
         import statistics
         import trace as cage_trace
-        rows, _ = cage_trace.walk(200)
-        seq, current = [], []
+
+        rows, _ = cage_trace.walk(231)
+        spans, current = [], []
         for _, _, _, verdict, _ in rows:
-            if verdict in (cage_trace.PASSED, cage_trace.PRINTED, cage_trace.TIED):
-                current.append(verdict != cage_trace.PASSED)
-            elif verdict in (cage_trace.SPINE_MARK, cage_trace.MISSING):
-                if current:
-                    seq.append(1 if any(current) else 0)
+            if verdict in (cage_trace.SPINE_MARK, cage_trace.MISSING):
+                spans.append(current)
                 current = []
+            else:
+                current.append(verdict)
+        # Only the spans where rule 5 left him a choice say anything about him.
+        seq = [1 if any(v in (cage_trace.PRINTED, cage_trace.TIED) for v in s) else 0
+               for s in spans
+               if any(v in (cage_trace.PASSED, cage_trace.PRINTED, cage_trace.TIED)
+                      for v in s)]
         count = lambda s: 1 + sum(1 for a, b in zip(s, s[1:]) if a != b)
         observed = count(seq)
         rng = random.Random(0)
@@ -138,16 +150,25 @@ class TestWings:
         sd = statistics.pstdev(sampled)
         assert abs((observed - mean) / sd) < 2, "span decoration clusters after all"
 
-    def test_he_decorates_about_one_span_in_six(self):
-        spans, decorated, _, _ = model.wing_fit()
-        assert (spans, decorated) == (891, 86)
+    def test_rule_5_settles_a_tenth_of_the_spans_itself(self):
+        """Where it forbids every word, the bare gap is not his doing."""
+        spans, forced, decorated, bare, _, _ = model.wing_fit()
+        assert (spans, forced, decorated, bare) == (1040, 110, 458, 472)
 
-    def test_printed_words_favour_the_end_of_their_span(self):
-        """Not uniform: the last fifth is over-represented."""
-        *_, end_heavy = model.wing_fit()
-        assert end_heavy > 0.24, "the end-of-span preference has gone"
+    def test_he_decorates_about_half_the_spans_he_may(self):
+        """Not one in six: that stood while printed_wings was misaligned."""
+        _, _, decorated, bare, _, _ = model.wing_fit()
+        share = decorated / (decorated + bare)
+        assert 0.45 < share < 0.55, share
+        assert abs(share - model.P_DECORATE) < 0.03
+
+    def test_printed_words_favour_both_ends_of_their_span(self):
+        """A span holds one mark's right wing and the next mark's left."""
+        *_, outer = model.wing_fit()
+        assert outer > 0.75, "the wings have stopped hugging the marks"
 
     def test_most_decorated_spans_get_one_or_two_words(self):
         *_, counts, _ = model.wing_fit()
         brief = sum(1 for c in counts if c <= 2)
         assert brief / len(counts) > 0.55
+        assert max(counts) == 6, "his longest wing is six words"

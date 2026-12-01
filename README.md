@@ -110,15 +110,15 @@ WING_MODE = "SHOW_ALL"     # Wing word selection mode
 
 Two, where there were five. `MINIMAL` and `RANDOM` guessed at Cage's sparseness and at the chance in his method, and measuring him replaced both; `MAX` was `SHOW_ALL` without the brackets, and `INTERACTIVE` was a stub that behaved as `MAX`.
 
-**CAGE** (the default) follows the procedure measured from his text. One span in six gets a wing at all, the count is mostly one or two words, and which word presents a letter is a draw rather than the first one that fits. Output over Canto I:
+**CAGE** (the default) follows the procedure measured from his text. Where rule 5 leaves a choice, about half the spans get a wing; the count is mostly one word and never more than six; the wing words hug the marks at either end of a span rather than sitting in its middle; and which word presents a letter is drawn at that letter's own rate. Output over Canto I:
 
 ```
-wEnt bronZe; stRong, sAt
-imPetuous impOtent BUt ElpeNor frienD
-thE
+And thEn with bronZe aRms, mAny crowded
+Pallor mOre beasts; Unsheathed first ElpeNor laDder
+unguardEd,
 ```
 
-Pass a seed for a different poem: `generate_mesostic(seed=5)`. The same seed always gives the same text.
+Pass a seed for a different poem: `generate_mesostic(seed=5)`. The same seed always gives the same text. Canto I is 572 words against a nine-letter spine and holds two words carrying Z, so the spine runs out before POUND about four times in ten and the generator says so; the default seed is one of the six that complete.
 
 **SHOW_ALL** answers a different question, what the rule allowed, and prints the whole admissible set in brackets with the draw turned off. It is a diagnostic rather than a poem:
 

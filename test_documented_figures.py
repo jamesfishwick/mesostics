@@ -169,6 +169,23 @@ class TestCageFigures:
         assert_claimed(f"{100 * forced / len(rows):.0f}%",
                        "the share the rule forces", "FINDINGS.md")
 
+    def test_rule_8_figures(self):
+        """The wings, after printed_wings was mending."""
+        import model
+
+        spans, forced, decorated, bare, counts, outer = model.wing_fit()
+        assert_claimed(f"**{forced}**", "spans rule 5 settles alone", "FINDINGS.md")
+        assert_claimed(f"**{decorated}**", "spans he decorated", "FINDINGS.md")
+        assert_claimed(f"**{decorated + bare}**", "spans he had a choice in",
+                       "FINDINGS.md")
+        assert_claimed(f"**{sorted(counts)[len(counts) // 2]}** word",
+                       "the median wing", "FINDINGS.md")
+        assert_claimed(f"**{max(counts)}**", "the longest wing in words",
+                       "FINDINGS.md")
+        assert_claimed(f"**{100 * outer:.0f}%**", "the share in the outer fifths",
+                       "FINDINGS.md")
+        assert spans == 1040
+
     def test_the_wing_lengths(self):
         """The 45-character limit is disproved by these three numbers."""
         import analysis
@@ -185,12 +202,17 @@ class TestCageFigures:
         assert_claimed(f"**{agreed} ({100 * agreed / compared:.0f}%)**", "where we match him",
                        "FINDINGS.md")
 
-    def test_rule_7_is_a_judgement_not_a_draw(self):
-        """The two figures that took step 7 out of the chance operations."""
+    def test_rule_7_is_not_one_draw(self):
+        """What survives of the step 7 claim, and what does not.
+
+        The second-copy count stays in the prose beside the null that
+        undoes it, so neither can be quoted without the other.
+        """
         import model
 
-        reached, taken, expected = model.second_copies()
-        assert taken == 0 and expected > 100
+        reached, taken, naive, careful = model.second_copies()
+        assert (reached, taken) == (251, 0)
+        assert naive > 100 and careful < 6
         assert_claimed(f"**{reached}**", "second copies of a declined word",
                        "FINDINGS.md")
         (new_n, new_k), (old_n, old_k) = model.novelty()
@@ -198,6 +220,11 @@ class TestCageFigures:
                        "unmarked candidates he takes", "FINDINGS.md")
         assert_claimed(f"**{100 * old_k / old_n:.0f}%**",
                        "already-marked candidates he takes", "FINDINGS.md")
+        rates = model.letter_rates()
+        assert_claimed(f"**{min(rates.values()):.2f}**", "his lowest rate",
+                       "FINDINGS.md")
+        assert_claimed(f"**{max(rates.values()):.2f}**", "his highest rate",
+                       "FINDINGS.md")
 
     def test_rule_4_is_kept_on_words_and_mostly_on_syllables(self):
         """He states it on syllables; only the word claim is free of our cut."""

@@ -183,13 +183,17 @@ class TestWingModes:
         assert (mesostics.select_wing_words(CANDIDATES, "SHOW_ALL")
                 == "[the | bronze | lance | of | heads]")
 
-    def test_cage_mode_mostly_prints_nothing(self):
-        """One span in six gets anything at all."""
+    def test_cage_mode_decorates_about_half_the_spans(self):
+        """Where rule 5 left him a choice he took it about half the time.
+
+        This asserted one span in six while trace.printed_wings was
+        misaligned and dropping every line's trailing words.
+        """
         rng = random.Random(0)
         picked = [mesostics.select_wing_words(CANDIDATES, "CAGE", rng)
                   for _ in range(400)]
         decorated = sum(1 for p in picked if p)
-        assert 0.10 < decorated / len(picked) < 0.26, decorated / len(picked)
+        assert 0.42 < decorated / len(picked) < 0.56, decorated / len(picked)
 
     def test_cage_mode_keeps_source_order(self):
         rng = random.Random(3)
@@ -199,15 +203,22 @@ class TestWingModes:
                 order = [CANDIDATES.index(w) for w in got]
                 assert order == sorted(order)
 
-    def test_cage_mode_leans_toward_the_end_of_the_span(self):
-        """He favours the words just before the next spine word."""
+    def test_cage_mode_leans_toward_both_ends_of_the_span(self):
+        """A span holds one mark's right wing and the next mark's left.
+
+        The middle of it is nobody's wing. Measured on his own text, 83% of
+        the wing words whose source position is certain sit in the outer
+        fifths. This asserted the far end only, having measured only that.
+        """
         import collections
         rng = random.Random(7)
         seen = collections.Counter()
         for _ in range(4000):
             for word in mesostics.select_wing_words(CANDIDATES, "CAGE", rng):
                 seen[CANDIDATES.index(word)] += 1
-        assert seen[4] > seen[0], seen
+        ends = seen[0] + seen[len(CANDIDATES) - 1]
+        middle = sum(seen[i] for i in range(1, len(CANDIDATES) - 1))
+        assert ends > 2 * middle, seen
 
     def test_the_generator_is_reproducible(self, monkeypatch):
         monkeypatch.setattr(mesostics, "WING_MODE", "CAGE")

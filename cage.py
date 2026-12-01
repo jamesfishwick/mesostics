@@ -562,6 +562,18 @@ def _mend(word, lexicon, elsewhere=frozenset()):
     return word if spot < 0 else word[:spot] + right + word[spot + len(wrong):]
 
 
+def marks_in(token):
+    """How many spine letters one of his tokens presents, usually 0 or 1.
+
+    Four of them present two, so counting capitalised tokens gives 1036
+    against the 1040 presentations and anything aligned that way slips by
+    four. See presentations for why the joined ones are left joined.
+    """
+    word = _BROKEN.get(token, token)
+    return sum(1 for part in _JOINED.get(bare(word), (word,))
+               for char in _as_printed(part) if char.isupper())
+
+
 def presentations(line):
     """(spine letter, word carrying it), in order.
 

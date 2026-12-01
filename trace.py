@@ -69,14 +69,29 @@ def embeddings(allowed, printed):
 
 
 def printed_wings(limit_lines):
-    """The words he printed in each wing, in order, one list per span."""
-    out = []
+    """The words he printed before each spine mark, one list per mark.
+
+    Flattened across his lines. A line break is typography and Pound's text
+    runs on, so the words after a line's last mark and before the next
+    line's first lie in one span of the source. Reading each line on its own
+    dropped every line's trailing words, 52 wings and 87 words of them.
+
+    One list per presentation, not per token. Four of his tokens carry two
+    marks, so a count of capitalised tokens runs 1036 against 1040, and
+    every wing from the first of those at mark 757 was read off the span
+    belonging to a later mark. A token's second mark takes an empty wing,
+    there being no room between a word and itself.
+    """
+    out, pending = [], []
     for _, line in cage.load()[:limit_lines]:
-        tokens = line.split()
-        marks = [i for i, w in enumerate(tokens) if any(c.isupper() for c in w)]
-        out.append([cage.bare(w) for w in tokens[:marks[0]]])
-        out.extend([cage.bare(w) for w in tokens[a + 1:b]]
-                   for a, b in zip(marks, marks[1:]))
+        for raw in line.split():
+            marks = cage.marks_in(raw)
+            if not marks:
+                pending.append(cage.bare(raw))
+                continue
+            out.append(pending)
+            out.extend([] for _ in range(marks - 1))
+            pending = []
     return out
 
 

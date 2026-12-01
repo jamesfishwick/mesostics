@@ -162,7 +162,7 @@ class TestAnalysis:
         import trace as cage_trace
         rows, _ = cage_trace.walk(30)
         tied = sum(1 for *_, v, _ in rows if v == "TIED")
-        assert (len(rows), tied) == (11257, 64)
+        assert (len(rows), tied) == (11257, 69)
         assert 100 * (len(rows) - tied) / len(rows) > 99
 
     def test_a_tie_is_provenance_not_an_open_decision(self):

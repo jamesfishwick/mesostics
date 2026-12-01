@@ -21,36 +21,36 @@ own judgement, and this module measures its shape without recovering it:
        the spine words, most of all those just before the next one.
     6. Recase so the mark is the only capital.
 
-Step 3 is the finding, and it is not a chance operation. It had been read
-here as one for a long time, and two measurements say it is not.
+Step 3 is the finding, and what can be said about it is narrower than this
+module claimed for a while.
 
-The first is decisive. Walking a span he often meets a word he has already
-turned down a few words earlier, still admissible because declining a word
-spends nothing. That happened 251 times across the poem. A draw at his own
-rate would take about 105 of them. He took none, which a draw does about
-once in 10^45 tries. Whatever decides is a function of the word, asked twice
-and answering the same way.
+Two things hold. His rate is not one rate: the nine spine letters run from
+0.27 for Z to 0.60 for E, a spread of some seven standard errors, and they
+belong to the letter rather than to noise, correlating at r=+0.78 across the
+halves of the poem. And it is not memoryless: a candidate he has never
+marked is taken 35% of the time against 23% for one he has marked already,
+z=+4.22, which rule 4 does not account for.
 
-The second is that it is not blind to what he has written. A candidate he
-has never marked before is taken 35% of the time against 23% for one he has
-marked already, z=+4.22, so novelty counts for something even where rule 4
-does not forbid the repeat.
+So a single randomiser is out. A fair coin at each candidate scores
+chi-square 140.6 on 6 degrees of freedom and a die taken on 1 or 2 scores
+102.0. Nine draws with a memory are not out, and nothing here separates them
+from a reader deciding.
 
-What misled this project was the pooled distribution of how many candidates
-he tries. One rate fits it at chi-square 32.7 on 5 degrees of freedom and
+Within one span he never takes a word he turned down a few words earlier,
+251 sightings and none taken. That was reported here as the measurement that
+ruled a chance operation out. It is not strong enough to carry that; see
+second_copies for the null that undoes most of it.
+
+What misled this project three times was pooling. The distribution of how
+many candidates he tries fits one rate at 32.7 on 5 degrees of freedom and
 two at 4.5 on 3, and a fair coin choosing between a 2/3 and a 1/3 rate fits
-with no fitted parameter at all, 12.5 on 6. That last looks exactly like a
-chance operation with two regimes. It is an artifact of pooling nine
-letters. Their rates run from 0.27 for Z to 0.60 for E, a spread of some
-seven standard errors, and they belong to the letter: split the poem in half
-and they correlate across the halves at r=+0.78. Nine fixed rates with no
-draw anywhere reproduce the pooled histogram, and fitting two components to
-that simulation returns (0.62, 0.34, 0.35) against (0.66, 0.31, 0.46) for
-Cage himself.
-
-The ranks do still rule out any single randomiser applied per candidate: a
-fair coin scores 140.6 on 6 degrees of freedom, a die taken on 1 or 2 scores
-102.0.
+with no fitted parameter at all, 12.5 on 6, which looks exactly like a
+chance operation with two regimes. Nine fixed rates with no draw anywhere
+reproduce that histogram, and fitting two components to the simulation
+returns (0.62, 0.34, 0.35) against (0.66, 0.31, 0.46) for Cage. A flat 48%
+acceptance across every level of index depletion is the third, and is the
+mean of nine rates running 29% to 64%. Every coin found here was an average
+of things that were not coins.
 
 His share of first picks also falls as the poem goes on, 59% in the first
 tenth against 36% in the last, z=-4.25. That is mostly Pound and not Cage.
@@ -90,17 +90,16 @@ SPINE = "EZRAPOUND"
 RATES = {"E": 0.60, "Z": 0.27, "R": 0.56, "A": 0.59, "P": 0.39,
          "O": 0.51, "U": 0.33, "N": 0.47, "D": 0.29}
 
-# The wings, fitted the same way and on far less data: 50 decorated spans.
-# Whether a span is decorated at all is drawn per span, and a runs test puts
-# that within noise of independence at z=-1.15. How many words go in is a
-# two-component draw like the spine's, one rate fitting at chi-square 12.5 on
-# 3 degrees of freedom against 1.5 on 1. Where they sit is not uniform: the
-# last fifth of a span holds 62 of 217 against 43 expected, chi-square 13.2 on
-# 4, p=0.011.
-P_DECORATE = 0.17
-WING_BRIEF = 0.85
-WING_LONG = 0.07
-P_WING_BRIEF = 0.55
+# The wings, from the whole poem. Rule 5 settles a tenth of the spans on its
+# own by forbidding every word between the two marks; of the 930 where he had
+# a choice he decorated 458, which is about half. This stood at 0.17 while
+# trace.printed_wings was misaligned.
+P_DECORATE = 0.49
+
+# How many words go in, one rate and not two: 298 wings of one word, 115 of
+# two, 26 of three, fitting at chi-square 5.9 on 3 degrees of freedom. The
+# median is one and the longest he wrote is six.
+WING_LENGTH = 0.64
 
 
 def walk_spine(words, letters=319, seed=None):
@@ -311,25 +310,53 @@ def second_copies(walked=None):
     """Does he ever take a word he turned down a few words earlier?
 
     Declining spends nothing, so a second copy of a declined word is still
-    admissible when he reaches it, and a draw would take it at his own rate.
-    This is the measurement that rules a chance operation out.
+    admissible when he reaches it. He reaches one 251 times and takes none.
 
-    Returns (reached, taken, expected under his own rates).
+    How much that is worth depends entirely on the null. Scored at the
+    letter's own rate it looks overwhelming, about 105 expected. That null is
+    wrong. A word can only appear as a second copy if he passed the first, so
+    the set selects for words he passes, and these are words he takes 2% of
+    the time on a first sighting against 37% for first sightings at large.
+    Scored at each word's own first-sighting rate the expectation is 4.2, and
+    taking none of them is p=0.016 rather than anything astronomical. Even
+    that overstates it, the selection being the thing it cannot correct for.
+
+    It was reported here as the measurement that ruled a chance operation
+    out. It is not strong enough to carry that, and the weight now sits on
+    the per-letter rates, which replicate across the halves of the poem, and
+    on novelty.
+
+    Returns (reached, taken, expected at the letter's rate, expected at each
+    word's own rate).
     """
     words, walked = spans() if walked is None else walked
     rates = letter_rates()
+
+    first_seen, first_took = collections.Counter(), collections.Counter()
+    for letter, candidates, his in walked:
+        seen = set()
+        for i in candidates:
+            word = cage.bare(words[i])
+            if word not in seen:
+                first_seen[(letter, word)] += 1
+                first_took[(letter, word)] += i == his
+            seen.add(word)
+
     reached = taken = 0
-    expected = 0.0
+    naive = careful = 0.0
     for letter, candidates, his in walked:
         before = set()
         for i in candidates:
             word = cage.bare(words[i])
             if word in before:
                 reached += 1
-                expected += rates[letter]
-                taken += (i == his)
+                taken += i == his
+                naive += rates[letter]
+                key = (letter, word)
+                careful += (first_took[key] / first_seen[key]
+                            if first_seen[key] else rates[letter])
             before.add(word)
-    return reached, taken, expected
+    return reached, taken, naive, careful
 
 
 def novelty(walked=None):
@@ -580,30 +607,61 @@ def compare(runs=40):
             for rank in range(1, 8)}
 
 
-def wing_fit():
-    """What the wings look like, measured the same way as the spine.
+def wing_fit(limit_lines=231):
+    """The wings, from the whole poem rather than a draw fitted to a scrap.
 
-    Returns (spans, decorated, counts, end_heavy) where counts is the number
-    of words printed in each decorated span and end_heavy is the share of
-    printed words falling in the last fifth of their span against 0.20 if
-    they were placed uniformly.
+    Rule 5 decides a tenth of these spans on its own: it forbids every word
+    between the two marks and the gap has to be bare. Of the spans where he
+    had any choice he decorates about half, which is nothing like the one in
+    six this module carried while printed_wings was misaligned.
+
+    A wing is short and it hugs the mark. The median is one word and the
+    longest is six, and 83% of the words whose source position is certain
+    sit in the outer fifths of their span, 65% of them immediately beside a
+    spine word. The span between two marks holds the right wing of the first
+    and the left wing of the second, and the middle of it belongs to neither.
+    An earlier reading of this called the wings end-weighted, having measured
+    only the last fifth.
+
+    Returns (spans, forced bare by rule 5, decorated, left bare by choice,
+    words per decorated wing, share in the outer two fifths).
     """
     import trace as cage_trace
 
-    rows, _ = cage_trace.walk(200)
+    rows, _ = cage_trace.walk(limit_lines)
     spans, current = [], []
     for _, _, _, verdict, _ in rows:
-        if verdict in (cage_trace.PASSED, cage_trace.PRINTED, cage_trace.TIED):
-            current.append(verdict != cage_trace.PASSED)
-        elif verdict in (cage_trace.SPINE_MARK, cage_trace.MISSING):
-            if current:
-                spans.append(current)
+        if verdict in (cage_trace.SPINE_MARK, cage_trace.MISSING):
+            spans.append(current)
             current = []
-    counts = [sum(s) for s in spans if any(s)]
-    places = [i / (len(s) - 1) for s in spans if len(s) > 1
-              for i, printed in enumerate(s) if printed]
-    end_heavy = sum(1 for x in places if x >= 0.8) / len(places) if places else 0
-    return len(spans), len(counts), counts, end_heavy
+        else:
+            current.append(verdict)
+
+    allowed_of = lambda s: [i for i, v in enumerate(s)
+                            if v in (cage_trace.PASSED, cage_trace.PRINTED,
+                                     cage_trace.TIED)]
+    forced = decorated = bare = 0
+    places = []
+    for span in spans:
+        allowed = allowed_of(span)
+        printed = [i for i, v in enumerate(span)
+                   if v in (cage_trace.PRINTED, cage_trace.TIED)]
+        if printed:
+            decorated += 1
+        elif not allowed:
+            forced += 1
+        else:
+            bare += 1
+        # Only the unambiguous ones carry a position: TIED marks every
+        # candidate that matches a printed spelling, not the one he took.
+        sure = [i for i, v in enumerate(span) if v == cage_trace.PRINTED]
+        if len(allowed) > 1 and sure:
+            rank = {at: k for k, at in enumerate(allowed)}
+            places += [rank[i] / (len(allowed) - 1) for i in sure]
+
+    counts = [len(w) for w in cage_trace.printed_wings(limit_lines) if w]
+    outer = sum(1 for x in places if x < 0.2 or x >= 0.8) / len(places)
+    return len(spans), forced, decorated, bare, counts, outer
 
 
 def independence(threshold=3, trials=8000, seed=0):
