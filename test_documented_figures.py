@@ -216,6 +216,19 @@ class TestCageFigures:
             assert f"`{first}`/`{second}`" in DOCS["FINDINGS.md"], (
                 f"{letter} {first}/{second} is not listed")
 
+    def test_rule_4_does_not_change_what_he_takes(self):
+        """A filling index moves which words reach him, not his willingness."""
+        import model
+
+        bands = model.rule_four_independent()
+        rates = [share for _, share in bands]
+        assert max(rates) - min(rates) < 0.05, (
+            f"acceptance should not track depletion: {rates}")
+        for count, share in bands:
+            assert count > 50, f"band too small to read: {count}"
+            assert_claimed(f"**{100 * share:.0f}%**",
+                           "acceptance at that depletion", "FINDINGS.md")
+
     def test_rule_4_is_what_makes_his_reach_grow(self):
         """His index blocks more as it fills: distance climbs, tries do not."""
         import model

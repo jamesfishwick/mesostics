@@ -66,6 +66,25 @@ Every letter travels further in the second half than the first. Z is the extreme
 
 This is the answer to why his reach grows through the book. It is his own rule closing in, not a change of mind, and it is a separate thing from both the judgement of step 7 and the falling-off of first picks, which is Pound's text getting harder. `model.rule_four_cost()` is the measurement.
 
+## Rules 4 and 7 do not touch each other
+
+They could easily have been one thing. If he hoarded, taking a word he would otherwise have passed because that letter's syllables were running out, then his willingness would rise as the index filled and the rates above would be a fact about the index rather than about the words.
+
+It does not move. Measuring how hard the index was biting on the thousand words he had already passed, so that where he stopped this time cannot affect it:
+
+| index blocked, on text behind him | spans | took the first eligible word |
+| --------------------------------- | ----- | ---------------------------- |
+| 0-10%                             | 103   | **48%**                      |
+| 10-20%                            | 137   | **47%**                      |
+| 20-35%                            | 389   | **49%**                      |
+| 35% and over                      | 267   | **49%**                      |
+
+So rule 4 decides which words reach him and rule 7 decides what he does with them, and the first does not lean on the second. Z is the case that makes the point: it is the letter where scarcity bites hardest and it carries his lowest acceptance of all, 0.27. He is least willing exactly where he can least afford to be.
+
+The depletion has to be measured on text already behind him. Measured over the span he actually used it is the same quantity as the answer, because that list of candidates stops at his own pick: taking the first word then means his was the only eligible one, which forces the blocked share to nothing or to a half and empties every band between. The first version of this measurement did that and reported 0% acceptance in the middle bands.
+
+This is the weaker of the measurements here. Depletion, position in the poem and Pound's text growing harder all climb together, so an effect could hide among them. A flat line is reassurance and not proof.
+
 ## Rule 7, which word presents a letter
 
 Not drawn at all. He tries the words carrying the letter in the order he meets them and takes the first that will do.

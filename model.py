@@ -430,6 +430,63 @@ def rule_four_lapses():
     return repeated, len(here), len(both), sorted(both)
 
 
+# How hard the index is biting, in bands, for rule_four_independent.
+_BITE = ((0.0, 0.10), (0.10, 0.20), (0.20, 0.35), (0.35, 1.01))
+
+
+def rule_four_independent(words=None):
+    """Does a filling index change how readily he says yes? It does not.
+
+    Rules 4 and 7 could easily be one thing. If he hoarded -- took a word he
+    would otherwise have passed because that letter's syllables were running
+    out -- then his willingness would rise as the index filled, and the rate
+    in RATES would be a function of the index rather than of the words.
+
+    Depletion has to be measured on text he has already passed. Measured over
+    the span he actually used it is the same quantity as the answer: that
+    list stops at his own pick, so taking the first word means his was the
+    only eligible one, which forces the blocked share to 0 or to a half and
+    empties every band between.
+
+    Returns a band per entry of _BITE, each (spans, share taking the first
+    eligible word). The share does not move: 47% to 49% across all four.
+
+    It is the weaker of the measurements here. Depletion, position in the
+    poem and Pound's text growing harder all climb together, so a real effect
+    could hide among them. A flat line is reassurance, not proof.
+    """
+    words = analysis.pound() if words is None else words
+    wanted = [letter for _, line in cage.load()
+              for letter, _ in cage.presentations(line)]
+    index, cursor, last, previous, rows = {}, 0, None, 0, []
+    for n, at in analysis.place(words):
+        letter = wanted[n]
+        free = [
+            i for i in range(cursor, at + 1)
+            if analysis.carries(words[i], letter)
+            and extract_syllable_with_letter(words[i], letter)
+            not in index.get(letter, [])
+        ]
+        behind = [i for i in range(max(0, previous - 1000), previous)
+                  if analysis.carries(words[i], letter)]
+        if at in free and last == n - 1 and len(behind) >= 10:
+            blocked = sum(
+                1 for i in behind
+                if extract_syllable_with_letter(words[i], letter)
+                in index.get(letter, []))
+            rows.append((blocked / len(behind), len(free) == 1))
+        last = n
+        index.setdefault(letter, []).append(
+            extract_syllable_with_letter(words[at], letter))
+        cursor, previous = at + 1, at
+
+    out = []
+    for low, high in _BITE:
+        band = [took for share, took in rows if low <= share < high]
+        out.append((len(band), sum(band) / len(band) if band else 0.0))
+    return out
+
+
 def rule_four_cost(words=None):
     """What his own index costs him as the poem goes on.
 
