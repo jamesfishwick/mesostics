@@ -63,7 +63,7 @@ def test_he_never_takes_a_word_he_just_declined():
 def test_he_prefers_a_word_he_has_not_marked():
     """Novelty counts even where rule 4 does not forbid the repeat."""
     (new_offered, new_taken), (old_offered, old_taken) = model.novelty()
-    assert (new_offered, new_taken) == (2556, 904)
+    assert (new_offered, new_taken) == (2557, 904)
     assert (old_offered, old_taken) == (284, 65)
     assert new_taken / new_offered > 1.4 * (old_taken / old_offered)
 

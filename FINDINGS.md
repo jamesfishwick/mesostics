@@ -114,19 +114,19 @@ What the ranks do still rule out is any one randomiser applied per candidate: a 
 
 His share of first picks falls as the poem goes on, **59%** in the first tenth against **36%** in the last, z=-4.25. That is mostly Pound rather than Cage. The late cantos set Chinese transliteration, Greek and fragments, and the share of candidates that are ordinary words falls with them, from about 79% to about 64%; hold that constant by taking only the spans where every candidate he met was an ordinary word and the trend more than halves, to z=-1.77, which is inside noise. The book gets harder and he passes more. Whether anything of him is left in the residue, this cannot say.
 
-Part of the criterion is recovered, and it was hidden by pooling. Measured over all nine letters at once, no property of the words separates the candidates he declined from the ones he took. Measured letter by letter the properties separate them plainly and point opposite ways, so the pooled test cancels them: for D the word he takes is rarer in Pound than the ones he passes beside it, Welch t=**-8.5**, and for A it is commoner, t=**+3.0**.
+Part of the criterion is recovered, and it was hidden by pooling. Measured over all nine letters at once, no property of the words separates the candidates he declined from the ones he took. Measured letter by letter the properties separate them plainly and point opposite ways, so the pooled test cancels them: for D the word he takes is rarer in Pound than the ones he passes beside it, Welch t=**-8.4**, and for A it is commoner, t=**+3.1**.
 
 | letter | his rate | pull toward rare words |
 | ------ | -------- | ---------------------- |
 | E      | 0.60     | +0.8                   |
-| A      | 0.59     | +3.0                   |
+| A      | 0.57     | +3.1                   |
 | R      | 0.56     | +1.3                   |
 | O      | 0.51     | -1.6                   |
 | N      | 0.47     | -6.4                   |
 | P      | 0.39     | +0.7                   |
 | U      | 0.33     | -5.2                   |
-| D      | 0.29     | -8.5                   |
-| Z      | 0.27     | -3.6                   |
+| D      | 0.29     | -8.4                   |
+| Z      | 0.27     | -3.7                   |
 
 That answers the rate spread, which had no account at all. The rate is how many words he tries before one will do, so a letter at 0.60 is one whose first candidate usually serves and a letter at 0.27 is one where he passes two or three. The letters whose first candidate usually serves are the ones a common word will do for; the letters he passes words on are the ones he wants a rare word for. Across the nine, his rate and his pull toward rare words correlate at **r=+0.73**, t=+2.87 on 7 degrees of freedom. The table is counted over the spans where he passed something, so that the words taken and the words passed come from the same spans; over all spans it is +0.79.
 
@@ -136,7 +136,7 @@ Seen word by word the two directions look like one habit. For D the commonest ca
 
 Two ways of putting that were tested. As a preference for ordinary content words, in the dictionary, not a particle, not capitalised in Pound, it does not hold: seven of the nine letters lean his way but only D, P and A significantly, t=+4.9, +3.1 and +2.6, while E and Z lean the other way at -0.7 and -0.0, Z having almost no plain candidates to take at 21% either way.
 
-As a pull toward one band of word frequency it does hold, in aggregate. The nine candidate pools differ wildly, their mean log frequency running 1.30 for Z to 4.56 for N, and picking anything out of a skewed pool pulls a mean toward the middle, so the control is a random pick from his own spans. The nine letters' taken words spread **0.53** against **0.85** for random picks, z=-3.9. He makes the letters resemble each other more than chance selection would.
+As a pull toward one band of word frequency it does hold, in aggregate. The nine candidate pools differ wildly, their mean log frequency running 1.30 for Z to 4.56 for N, and picking anything out of a skewed pool pulls a mean toward the middle, so the control is a random pick from his own spans. The nine letters' taken words spread **0.53** against **0.84** for random picks, z=-3.9. He makes the letters resemble each other more than chance selection would.
 
 It is weak per instance and it is not a target. Asked span by span whether his word sits nearer the median of everything he took than the words he passed do, it is 55% overall, z=+2.1, and it splits by letter rather than holding: 88% for D, 28% for Z, which moves away from the middle. So the habit is real in the aggregate and no rule covers all nine.
 
@@ -144,7 +144,7 @@ One thing stays open. One rate per letter is itself only marginal, 40.2 summed o
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 
-One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 174 spans of 275, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
+One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 172 spans of 273, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
 
 ## Where he slipped
 
@@ -244,7 +244,7 @@ Past printed page 152 the only text is the djvu reading, and it is poor. Three t
 
 **What the page says.** Where both readings failed the same way, neither of the first two can help and the page itself settles it. Those are recorded word for word, with the printed page they were read from. The last of them was `3⅓rd on necessities` on page 301, which this reading breaks into `3` and `Jrd`, and `shih² ch'ên²` on page 565, where Pound sets two Chinese characters beside their romanisations and the scan takes the characters for `1$` and `tt` and the superscript tone numbers for asterisks.
 
-Together these take the unreadable words past page 152 from **3,147** in 110,023 to **1,306** in 112,020. **254** of what remains is shaped like the Greek rubble, a word carrying more than one capital inside it. Pound's Greek is being typed back off the scanned page run by run, into `reference/cantos_greek.tsv`, which is outside version control because these pages are past 152; the text holds **79** words of real Greek so far against the 9 it had, and restored Greek no longer counts as unreadable because the page vouches for it.
+Together these take the unreadable words past page 152 from **3,147** in 110,023 to **1,249** in 112,024. **237** of what remains is shaped like the Greek rubble, a word carrying more than one capital inside it. Pound's Greek is being typed back off the scanned page run by run, into `reference/cantos_greek.tsv`, which is outside version control because these pages are past 152; the text holds **159** words of real Greek so far against the 9 it had, and restored Greek no longer counts as unreadable because the page vouches for it.
 
 ## Syllables
 
