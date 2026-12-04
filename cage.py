@@ -95,6 +95,7 @@ ITALIAN_PATH = os.path.join(_HERE, "reference", "cantos_lxxii_lxxiii.txt")
 # margin reference said to look. Each is a word he printed, so it is in
 # Pound; each garbled form occurs exactly once.
 CANTOS_FIXES_PATH = os.path.join(_HERE, "reference", "cantos_corrections.tsv")
+GREEK_PATH = os.path.join(_HERE, "reference", "cantos_greek.tsv")
 REFERENCE_PATH = os.path.join(_HERE, "reference",
                               "writing_through_the_cantos.tsv")
 
@@ -248,7 +249,7 @@ def build_cantos(corpus):
     # The context repairs run over the whole text, not just the stretch past
     # the committed pages: "(S.A. securities)" loses its "(S." on page 55,
     # which is inside them.
-    out = _in_context(list(corpus) + tail)
+    out = _restore_greek(_in_context(list(corpus) + tail))
     os.makedirs(os.path.dirname(CANTOS_PATH), exist_ok=True)
     with open(CANTOS_PATH, "w", encoding="utf-8") as text:
         text.write(" ".join(out))
@@ -283,6 +284,37 @@ _PASSAGES = (
     (("pot", "1$", "tt", "shih*", "ch\u2019Sn*"),
      ("poi", "shih\u00b2", "ch\u2019\u00ean\u00b2")),
 )
+
+
+def _restore_greek(text):
+    """Put back Pound's Greek, typed off the scanned page.
+
+    Neither reading of the book renders it. It arrives as rubble, "p.Y)
+    au^avovre^" for "μὴ αὐξάνοντες", and the two readings disagree about the
+    rubble, so neither can correct the other and nothing in a lexicon can
+    judge it. The page itself is clean at 300 dpi and the Greek is read off
+    it by eye.
+
+    Keyed on the rubble as the finished text has it, so this runs last, after
+    the menders have had their turn at those tokens. A run is replaced only
+    where it occurs exactly once; one that has moved or been mended since it
+    was recorded simply does not apply, and says so to anyone counting.
+
+    The file is outside version control, these pages being past 152 and still
+    in copyright.
+    """
+    if not os.path.exists(GREEK_PATH):
+        return text
+    with open(GREEK_PATH, encoding="utf-8") as rows:
+        runs = [line.rstrip("\n").split("\t", 1) for line in rows
+                if "\t" in line and not line.startswith("#")]
+    for rubble, greek in runs:
+        old, new = rubble.split(), greek.split()
+        at = [i for i in range(len(text) - len(old) + 1)
+              if text[i:i + len(old)] == old]
+        if len(at) == 1:
+            text[at[0]:at[0] + len(old)] = new
+    return text
 
 
 def _passages(tail):

@@ -302,6 +302,37 @@ class TestCageFigures:
             f"all spans z={everything:.2f}, ordinary-word spans z={ordinary:.2f}")
         assert n == 602
 
+    def test_the_greek_is_coming_back(self):
+        """Typed off the page, so the count is the progress of that work."""
+        import analysis
+        import cage
+
+        words = analysis.pound()
+        greek = sum(1 for word in words if cage._is_greek(word))
+        corpus = analysis.corpus_words(analysis.PP3_152)
+        known = {cage.bare(w) for w in corpus} | cage._other_words()
+        import syllables
+        known |= set(syllables._cmu())
+        known |= {cage.bare(w) for _, line in cage.load() for w in line.split()}
+        rubble = sum(
+            1 for word in words[len(corpus):]
+            if cage.bare(word) and cage.bare(word) not in known
+            and not cage._is_greek(word)
+            and sum(1 for c in word if c.isalpha() and c.isupper()) > 1)
+        assert greek >= 79, f"Greek has gone backwards: {greek}"
+        assert_claimed(f"**{greek}**", "words of real Greek", "FINDINGS.md")
+        assert_claimed(f"**{rubble}**", "rubble still shaped like Greek",
+                       "FINDINGS.md")
+
+    def test_his_words_run_in_pounds_order(self):
+        """Rule 1 asked of the words, not the margin references."""
+        import analysis
+
+        checked, agree, against = analysis.order_agreement()
+        assert not against, f"against Pound's order: {against}"
+        assert_claimed(f"**{checked}**", "lines checkable", "FINDINGS.md")
+        assert_claimed(f"**{agree}**", "lines in order", "FINDINGS.md")
+
     def test_the_scan_is_corrected(self):
         """The repairs past page 152, measured before and after."""
         import analysis
@@ -311,7 +342,7 @@ class TestCageFigures:
         was, before = analysis.unreadable(
             cage.pound(analysis.corpus_words(analysis.PP3_152)))
         assert (was, before) == (3147, 110023)
-        assert (bad, total) == (1361, 112019)
+        assert (bad, total) == (1306, 112020)
         assert_claimed(f"**{was:,}** in {before:,}", "unreadable words before",
                        "FINDINGS.md")
         assert_claimed(f"**{bad:,}** in {total:,}", "unreadable words after",

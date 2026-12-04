@@ -18,7 +18,9 @@ Measured from _Writing Through the Cantos_ (_X: Writings '79-'82_, pp. 109-115) 
 
 Rule 1 looked for a long time as though it had one exception, a reference falling from 421 to 2. It is not an exception. Those seven lines are Italian, drawn from Cantos LXXII and LXXIII, which New Directions printed with their own pagination; he reads them where they sit and rejoins the main sequence at 425. Set that excursion aside and his references never once go back.
 
-That is his references. His words say the same, with three exceptions. Taking every line with two or more marks whose word is rare enough in Pound to be located without ambiguity, 106 of 109 have his marks in Pound's own order. The three that do not are margin 8, 622-623 and 665, and they are also three of the lines this implementation cannot place, because placing a line means placing its marks in order. A fourth of the same kind is margin 661, where he prints `ἀσφαλίΖειν` before `lock up &` and Pound prints it after. Whether he reordered, or our reading of those four lines has their words wrong, is open.
+That is his references. His words say the same. Asking it of the words means asking only where a mark can be placed without a guess, so it is asked of the marks whose word occurs once in the whole Cantos, and of the **71** lines carrying two or more of those, **71** run in Pound's order.
+
+This document reported three lines running against him, at margins 8, 622-623 and 665, and a fourth at 661, and left open whether he reordered or our reading was wrong. Our reading was wrong. 661 is the clearest: the scan put `ἀσφαλίΖειν` behind `lock up &`, where printed page 681 has it in front, which is where Cage has it. The figure quoted beside the other three, 106 of 109, was prose with no code under it and no record of what counted as locatable, so there is nothing to compare against; `analysis.order_agreement` is now the measurement.
 
 Rules 5 and the second half of 4 are the two he wrote down. The other seven are in the poem and not in his sentence.
 
@@ -121,10 +123,10 @@ Part of the criterion is recovered, and it was hidden by pooling. Measured over 
 | R      | 0.56     | +1.3                   |
 | O      | 0.51     | -1.6                   |
 | N      | 0.47     | -6.4                   |
-| P      | 0.39     | +0.8                   |
+| P      | 0.39     | +0.7                   |
 | U      | 0.33     | -5.2                   |
 | D      | 0.29     | -8.5                   |
-| Z      | 0.27     | -3.7                   |
+| Z      | 0.27     | -3.6                   |
 
 That answers the rate spread, which had no account at all. The rate is how many words he tries before one will do, so a letter at 0.60 is one whose first candidate usually serves and a letter at 0.27 is one where he passes two or three. The letters whose first candidate usually serves are the ones a common word will do for; the letters he passes words on are the ones he wants a rare word for. Across the nine, his rate and his pull toward rare words correlate at **r=+0.73**, t=+2.87 on 7 degrees of freedom. The table is counted over the spans where he passed something, so that the words taken and the words passed come from the same spans; over all spans it is +0.79.
 
@@ -134,7 +136,7 @@ Seen word by word the two directions look like one habit. For D the commonest ca
 
 Two ways of putting that were tested. As a preference for ordinary content words, in the dictionary, not a particle, not capitalised in Pound, it does not hold: seven of the nine letters lean his way but only D, P and A significantly, t=+4.9, +3.1 and +2.6, while E and Z lean the other way at -0.7 and -0.0, Z having almost no plain candidates to take at 21% either way.
 
-As a pull toward one band of word frequency it does hold, in aggregate. The nine candidate pools differ wildly, their mean log frequency running 1.30 for Z to 4.56 for N, and picking anything out of a skewed pool pulls a mean toward the middle, so the control is a random pick from his own spans. The nine letters' taken words spread **0.53** against **0.84** for random picks, z=-3.9. He makes the letters resemble each other more than chance selection would.
+As a pull toward one band of word frequency it does hold, in aggregate. The nine candidate pools differ wildly, their mean log frequency running 1.30 for Z to 4.56 for N, and picking anything out of a skewed pool pulls a mean toward the middle, so the control is a random pick from his own spans. The nine letters' taken words spread **0.53** against **0.85** for random picks, z=-3.9. He makes the letters resemble each other more than chance selection would.
 
 It is weak per instance and it is not a target. Asked span by span whether his word sits nearer the median of everything he took than the words he passed do, it is 55% overall, z=+2.1, and it splits by letter rather than holding: 88% for D, 28% for Z, which moves away from the middle. So the habit is real in the aggregate and no rule covers all nine.
 
@@ -142,7 +144,7 @@ One thing stays open. One rate per letter is itself only marginal, 40.2 summed o
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 
-One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 175 spans of 276, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
+One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 174 spans of 275, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
 
 ## Where he slipped
 
@@ -162,7 +164,7 @@ A slip is placed back in Pound by its line's whole spine sequence and not by the
 
 ## Rule 8, what he prints beside a mark
 
-Rule 5 settles **110** of the 1040 spans by itself: it forbids every word lying between the two marks and the gap has to be bare. Of the **930** where he had any choice he decorated **458**, which is about half. This document said one span in six for a long time. That figure came from `trace.printed_wings`, which read each line on its own and so dropped every line's trailing words, and which counted capitalised tokens as marks when four of his tokens carry two, so that from mark 757 onward every wing was read off a later mark's span.
+Rule 5 settles **109** of the 1040 spans by itself: it forbids every word lying between the two marks and the gap has to be bare. Of the **931** where he had any choice he decorated **459**, which is about half. This document said one span in six for a long time. That figure came from `trace.printed_wings`, which read each line on its own and so dropped every line's trailing words, and which counted capitalised tokens as marks when four of his tokens carry two, so that from mark 757 onward every wing was read off a later mark's span.
 
 A wing is short. The median is **1** word, the longest he wrote is **6**, and one rate fits the lengths at chi-square 5.9 on 3 degrees of freedom, where this project carried two.
 
@@ -242,7 +244,7 @@ Past printed page 152 the only text is the djvu reading, and it is poor. Three t
 
 **What the page says.** Where both readings failed the same way, neither of the first two can help and the page itself settles it. Those are recorded word for word, with the printed page they were read from. The last of them was `3⅓rd on necessities` on page 301, which this reading breaks into `3` and `Jrd`, and `shih² ch'ên²` on page 565, where Pound sets two Chinese characters beside their romanisations and the scan takes the characters for `1$` and `tt` and the superscript tone numbers for asterisks.
 
-Together these take the unreadable words past page 152 from **3,147** in 110,023 to **1,361** in 112,019. **287** of what remains is Pound's Greek, which no reading here renders at all, or words the scan broke across case.
+Together these take the unreadable words past page 152 from **3,147** in 110,023 to **1,306** in 112,020. **254** of what remains is shaped like the Greek rubble, a word carrying more than one capital inside it. Pound's Greek is being typed back off the scanned page run by run, into `reference/cantos_greek.tsv`, which is outside version control because these pages are past 152; the text holds **79** words of real Greek so far against the 9 it had, and restored Greek no longer counts as unreadable because the page vouches for it.
 
 ## Syllables
 

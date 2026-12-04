@@ -169,6 +169,45 @@ def place(words=None, choices=None, refs=None):
     return sorted(out)
 
 
+def order_agreement(words=None):
+    """Do his words run in Pound's order, where they can be located at all?
+
+    Rule 1 is read off his margin references, which climb and never fall.
+    This is the harder question, asked of the words themselves, and it has
+    to be asked only of marks that can be placed without a guess: a word
+    occurring once in the whole Cantos is at one position and no alignment
+    is involved. Lines carrying two or more of those are checkable.
+
+    This document long reported three lines running against Pound, at
+    margins 8, 622-623 and 665, and a fourth at 661. None of them survives.
+    661 was the scan's doing: it moved "ἀσφαλίζειν" behind "lock up &" where
+    the page prints it in front, which is where Cage prints it too. The
+    figure quoted beside those three, 106 of 109, was prose with no code
+    under it and no record of what counted as locatable, so it cannot be
+    reproduced or compared.
+
+    Returns (lines checkable, lines in order, the ones that are not).
+    """
+    words = pound() if words is None else words
+    at = {}
+    for i, word in enumerate(words):
+        at.setdefault(cage.bare(word), []).append(i)
+
+    checked, agree, against = 0, 0, []
+    for ref, line in cage.load():
+        spots = [at[cage.bare(word)][0]
+                 for _, word in cage.presentations(line)
+                 if len(at.get(cage.bare(word), ())) == 1]
+        if len(spots) < 2:
+            continue
+        checked += 1
+        if spots == sorted(spots):
+            agree += 1
+        else:
+            against.append((ref, line))
+    return checked, agree, against
+
+
 def unreadable(words=None):
     """Words past the committed pages that no reading of the book vouches for.
 
@@ -191,7 +230,11 @@ def unreadable(words=None):
     known |= {cage.bare(w) for _, line in cage.load() for w in line.split()}
     known |= cage._other_words()
     tail = words[len(corpus):]
-    bad = sum(1 for w in tail if cage.bare(w) and cage.bare(w) not in known)
+    # Greek set as Greek is the book, not a misreading, whatever an English
+    # lexicon makes of its romanisation. Only the rubble counts.
+    bad = sum(1 for w in tail
+              if cage.bare(w) and cage.bare(w) not in known
+              and not cage._is_greek(w))
     return bad, len(tail)
 
 

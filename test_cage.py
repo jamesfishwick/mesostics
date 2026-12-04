@@ -258,7 +258,7 @@ class TestAnalysis:
         import analysis
         higher, lower, _, p = analysis.within_span_preference(
             analysis.source_capitalised)
-        assert (higher, lower) == (101, 175)
+        assert (higher, lower) == (101, 174)
         assert p < 0.017, "below the Bonferroni threshold for three tests"
 
     def test_the_lean_is_a_bias_not_a_rule(self):
