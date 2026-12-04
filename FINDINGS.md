@@ -112,7 +112,33 @@ What the ranks do still rule out is any one randomiser applied per candidate: a 
 
 His share of first picks falls as the poem goes on, **59%** in the first tenth against **36%** in the last, z=-4.25. That is mostly Pound rather than Cage. The late cantos set Chinese transliteration, Greek and fragments, and the share of candidates that are ordinary words falls with them, from about 79% to about 64%; hold that constant by taking only the spans where every candidate he met was an ordinary word and the trend more than halves, to z=-1.77, which is inside noise. The book gets harder and he passes more. Whether anything of him is left in the residue, this cannot say.
 
-Two things stay open. One rate per letter is itself only marginal, 40.2 summed over 27 degrees of freedom, with O plainly off. And the criterion is not recovered: no property of the words separates the candidates he declined from the ones he took, which is what a judgement about the word in its line, rather than the word on its own, looks like from outside.
+Part of the criterion is recovered, and it was hidden by pooling. Measured over all nine letters at once, no property of the words separates the candidates he declined from the ones he took. Measured letter by letter the properties separate them plainly and point opposite ways, so the pooled test cancels them: for D the word he takes is rarer in Pound than the ones he passes beside it, Welch t=**-8.5**, and for A it is commoner, t=**+3.0**.
+
+| letter | his rate | pull toward rare words |
+| ------ | -------- | ---------------------- |
+| E      | 0.60     | +0.8                   |
+| A      | 0.59     | +3.0                   |
+| R      | 0.56     | +1.3                   |
+| O      | 0.51     | -1.6                   |
+| N      | 0.47     | -6.4                   |
+| P      | 0.39     | +0.8                   |
+| U      | 0.33     | -5.2                   |
+| D      | 0.29     | -8.5                   |
+| Z      | 0.27     | -3.7                   |
+
+That answers the rate spread, which had no account at all. The rate is how many words he tries before one will do, so a letter at 0.60 is one whose first candidate usually serves and a letter at 0.27 is one where he passes two or three. The letters whose first candidate usually serves are the ones a common word will do for; the letters he passes words on are the ones he wants a rare word for. Across the nine, his rate and his pull toward rare words correlate at **r=+0.73**, t=+2.87 on 7 degrees of freedom. The table is counted over the spans where he passed something, so that the words taken and the words passed come from the same spans; over all spans it is +0.79.
+
+Other properties separate them too, and also by letter: he takes words of fewer syllables for A, P and R, t between -4.2 and -5.4, and words whose letter sits later in them for N and O, t=+4.3 and +3.1.
+
+Seen word by word the two directions look like one habit. For D the commonest candidates are particles, `and` at 4767 occurrences, `under` at 250, `end` at 85, and he passes them for `lydia`, `prodiit`, `dusura`, each occurring once. For A the commonest candidates in those same spans are foreign place names, `napoli`, `venezia`, `pergusa`, `gargaphia`, and he passes those for ordinary English. Both times he skips whatever is the obvious word for that letter and takes a plain one.
+
+Two ways of putting that were tested. As a preference for ordinary content words, in the dictionary, not a particle, not capitalised in Pound, it does not hold: seven of the nine letters lean his way but only D, P and A significantly, t=+4.9, +3.1 and +2.6, while E and Z lean the other way at -0.7 and -0.0, Z having almost no plain candidates to take at 21% either way.
+
+As a pull toward one band of word frequency it does hold, in aggregate. The nine candidate pools differ wildly, their mean log frequency running 1.30 for Z to 4.56 for N, and picking anything out of a skewed pool pulls a mean toward the middle, so the control is a random pick from his own spans. The nine letters' taken words spread **0.53** against **0.84** for random picks, z=-3.9. He makes the letters resemble each other more than chance selection would.
+
+It is weak per instance and it is not a target. Asked span by span whether his word sits nearer the median of everything he took than the words he passed do, it is 55% overall, z=+2.1, and it splits by letter rather than holding: 88% for D, 28% for Z, which moves away from the middle. So the habit is real in the aggregate and no rule covers all nine.
+
+One thing stays open. One rate per letter is itself only marginal, 40.2 summed over 27 degrees of freedom, with O plainly off.
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 

@@ -202,6 +202,29 @@ class TestCageFigures:
         assert_claimed(f"**{agreed} ({100 * agreed / compared:.0f}%)**", "where we match him",
                        "FINDINGS.md")
 
+    def test_the_rate_spread_is_a_pull_toward_rare_words(self):
+        """What the pooled test cancelled, and what it explains."""
+        import model
+
+        per_letter, r, t = model.rarity_pull()
+        assert len(per_letter) == 9
+        assert r > 0.6 and t > 2.5, f"r={r:.2f}, t={t:.2f}"
+        assert per_letter["D"][1] < -6 and per_letter["A"][1] > 2, per_letter
+        assert_claimed(f"**r={r:+.2f}**", "the correlation", "FINDINGS.md")
+        prose = re.sub(r"[ \t]+", " ", DOCS["FINDINGS.md"])
+        for letter, (rate, pull) in per_letter.items():
+            assert f"| {letter} | {rate:.2f} | {pull:+.1f} |" in prose, letter
+
+    def test_he_pulls_the_letters_toward_one_band(self):
+        """Against a random pick from his own spans, not against nothing."""
+        import model
+
+        his, random_pick, z = model.band_pull(trials=400)
+        assert z < -2.5, f"his {his:.2f}, random {random_pick:.2f}, z={z:.2f}"
+        assert_claimed(f"**{his:.2f}**", "his spread", "FINDINGS.md")
+        assert_claimed(f"**{random_pick:.2f}**", "the random spread",
+                       "FINDINGS.md")
+
     def test_rule_7_is_not_one_draw(self):
         """What survives of the step 7 claim, and what does not.
 

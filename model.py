@@ -514,6 +514,117 @@ def rule_four_independent(words=None):
     return out
 
 
+def rarity_pull(walked=None):
+    """How rare a word he wants for each letter, and why the rates differ.
+
+    This project long reported that no property of the words separates the
+    candidates he declined from the ones he took. That was measured over all
+    nine letters at once, and it is wrong. The properties separate them
+    plainly and they point opposite ways for different letters, so pooling
+    cancels them: for D the word he takes is rarer in Pound than the ones he
+    passes, by a Welch t of -8.5, while for A it is commoner, t=+3.0.
+
+    It also answers the rate spread, which had no account at all. A letter's
+    rate is how many words he tries before one will do: at 0.60 the first
+    candidate usually serves, at 0.27 he passes two or three. The letters
+    whose first candidate serves are the ones a common word will do for, and
+    the letters he passes words on are the ones he wants a rare word for.
+    Across the nine, rate and pull correlate at r=+0.73, t=+2.87.
+
+    Counted only over the spans where he passed something, so that the words
+    taken and the words passed come from the same spans. Over all spans a
+    high-rate letter's passed set is the leavings of the few spans where he
+    did not take the first word, and r comes out at +0.79 on that.
+
+    Returns ({letter: (rate, t)}, r across the nine, t of that r).
+    """
+    words, walked = spans() if walked is None else walked
+    rates = letter_rates()
+    seen = collections.Counter(cage.bare(w) for w in words)
+
+    def welch(a, b):
+        mean_a, mean_b = sum(a) / len(a), sum(b) / len(b)
+        var_a = sum((x - mean_a) ** 2 for x in a) / max(1, len(a) - 1)
+        var_b = sum((x - mean_b) ** 2 for x in b) / max(1, len(b) - 1)
+        spread = math.sqrt(var_a / len(a) + var_b / len(b))
+        return (mean_a - mean_b) / spread if spread else 0.0
+
+    out = {}
+    for letter in SPINE:
+        took, passed = [], []
+        for its_letter, candidates, his in walked:
+            if its_letter != letter or len(candidates) < 2:
+                continue
+            took.append(math.log(1 + seen[cage.bare(words[his])]))
+            passed += [math.log(1 + seen[cage.bare(words[i])])
+                       for i in candidates if i != his]
+        if len(took) >= 5 and len(passed) >= 5:
+            out[letter] = (rates[letter], welch(took, passed))
+
+    xs = [pull for _, pull in out.values()]
+    ys = [rate for rate, _ in out.values()]
+    n = len(xs)
+    mean_x, mean_y = sum(xs) / n, sum(ys) / n
+    top = sum((a - mean_x) * (b - mean_y) for a, b in zip(xs, ys))
+    bottom = (sum((a - mean_x) ** 2 for a in xs)
+              * sum((b - mean_y) ** 2 for b in ys)) ** 0.5
+    r = top / bottom
+    return out, r, r * math.sqrt((n - 2) / max(1e-12, 1 - r * r))
+
+
+def band_pull(walked=None, trials=2000, seed=0):
+    """Does he aim at one band of word frequency whatever letter he is on?
+
+    The per-letter pulls in rarity_pull point opposite ways, and word by word
+    they look like one habit: he skips whatever is the obvious word for that
+    letter. For D the obvious words are particles, "and" at 4767 occurrences,
+    and he passes them for words occurring once. For A the obvious words in
+    the same spans are foreign place names occurring once, and he passes
+    those for ordinary English. Both moves land in the middle.
+
+    Measured on how alike the nine letters' taken words are. The candidate
+    pools differ wildly, their mean log frequency running 1.30 for Z to 4.56
+    for N, so picking anything from a skewed pool pulls a mean toward the
+    middle and the control has to be a random pick from his own spans.
+
+    He is tighter than that: the nine means spread 0.53 against 0.84 for
+    random picks from the same spans, z=-3.9.
+
+    It is a weak pull per instance and not a target. Asked span by span
+    whether his word sits nearer the median of everything he took than the
+    words he passed do, it is 55% overall, and it splits by letter rather
+    than holding: 88% for D and 28% for Z, which moves away from the middle.
+
+    Returns (his spread, the mean spread of random picks, z).
+    """
+    import random
+    import statistics
+
+    words, walked = spans() if walked is None else walked
+    seen = collections.Counter(cage.bare(w) for w in words)
+    rarity = lambda i: math.log(1 + seen[cage.bare(words[i])])
+
+    pools = collections.defaultdict(list)
+    for letter, candidates, his in walked:
+        if len(candidates) >= 2:
+            pools[letter].append((candidates, his))
+
+    his_spread = statistics.pstdev([
+        statistics.mean([rarity(his) for _, his in group])
+        for group in pools.values()])
+
+    rng = random.Random(seed)
+    sampled = []
+    for _ in range(trials):
+        sampled.append(statistics.pstdev([
+            statistics.mean([rarity(rng.choice(candidates))
+                             for candidates, _ in group])
+            for group in pools.values()]))
+    mean = statistics.mean(sampled)
+    spread = statistics.pstdev(sampled)
+    return his_spread, mean, (his_spread - mean) / spread
+
+
 def rule_four_cost(words=None):
     """What his own index costs him as the poem goes on.
 
