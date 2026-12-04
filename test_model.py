@@ -153,7 +153,7 @@ class TestWings:
     def test_rule_5_settles_a_tenth_of_the_spans_itself(self):
         """Where it forbids every word, the bare gap is not his doing."""
         spans, forced, decorated, bare, _, _ = model.wing_fit()
-        assert (spans, forced, decorated, bare) == (1040, 109, 459, 472)
+        assert (spans, forced, decorated, bare) == (1040, 109, 460, 471)
 
     def test_he_decorates_about_half_the_spans_he_may(self):
         """Not one in six: that stood while printed_wings was misaligned."""

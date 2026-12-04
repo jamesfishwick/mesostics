@@ -319,7 +319,7 @@ class TestCageFigures:
             if cage.bare(word) and cage.bare(word) not in known
             and not cage._is_greek(word)
             and sum(1 for c in word if c.isalpha() and c.isupper()) > 1)
-        assert greek >= 263, f"Greek has gone backwards: {greek}"
+        assert greek >= 299, f"Greek has gone backwards: {greek}"
         assert_claimed(f"**{greek}**", "words of real Greek", "FINDINGS.md")
         assert_claimed(f"**{rubble}**", "rubble still shaped like Greek",
                        "FINDINGS.md")
@@ -342,7 +342,7 @@ class TestCageFigures:
         was, before = analysis.unreadable(
             cage.pound(analysis.corpus_words(analysis.PP3_152)))
         assert (was, before) == (3147, 110023)
-        assert (bad, total) == (1185, 112033)
+        assert (bad, total) == (1157, 112033)
         assert_claimed(f"**{was:,}** in {before:,}", "unreadable words before",
                        "FINDINGS.md")
         assert_claimed(f"**{bad:,}** in {total:,}", "unreadable words after",

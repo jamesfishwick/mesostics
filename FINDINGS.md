@@ -124,7 +124,7 @@ Part of the criterion is recovered, and it was hidden by pooling. Measured over 
 | O      | 0.51     | -1.7                   |
 | N      | 0.47     | -6.4                   |
 | P      | 0.39     | +0.8                   |
-| U      | 0.33     | -5.3                   |
+| U      | 0.33     | -5.2                   |
 | D      | 0.29     | -8.4                   |
 | Z      | 0.27     | -3.6                   |
 
@@ -136,7 +136,7 @@ Seen word by word the two directions look like one habit. For D the commonest ca
 
 Two ways of putting that were tested. As a preference for ordinary content words, in the dictionary, not a particle, not capitalised in Pound, it does not hold: seven of the nine letters lean his way but only D, P and A significantly, t=+4.9, +3.1 and +2.6, while E and Z lean the other way at -0.7 and -0.0, Z having almost no plain candidates to take at 21% either way.
 
-As a pull toward one band of word frequency it does hold, in aggregate. The nine candidate pools differ wildly, their mean log frequency running 1.30 for Z to 4.56 for N, and picking anything out of a skewed pool pulls a mean toward the middle, so the control is a random pick from his own spans. The nine letters' taken words spread **0.54** against **0.84** for random picks, z=-3.9. He makes the letters resemble each other more than chance selection would.
+As a pull toward one band of word frequency it does hold, in aggregate. The nine candidate pools differ wildly, their mean log frequency running 1.30 for Z to 4.56 for N, and picking anything out of a skewed pool pulls a mean toward the middle, so the control is a random pick from his own spans. The nine letters' taken words spread **0.53** against **0.84** for random picks, z=-3.9. He makes the letters resemble each other more than chance selection would.
 
 It is weak per instance and it is not a target. Asked span by span whether his word sits nearer the median of everything he took than the words he passed do, it is 55% overall, z=+2.1, and it splits by letter rather than holding: 88% for D, 28% for Z, which moves away from the middle. So the habit is real in the aggregate and no rule covers all nine.
 
@@ -144,7 +144,7 @@ One thing stays open. One rate per letter is itself only marginal, 40.2 summed o
 
 **11 of 18** letters are ones this implementation picks first as well, with **7** independent deviations, measured on his first four lines with the cursor anchored to his position so no single disagreement drags the rest.
 
-One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 171 spans of 273, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
+One weak tendency does survive: comparing the word he took against the candidates he declined beside it, his is the less-capitalised one in 170 spans of 272, p=0.0000 It is not a rule. 257 of his 1000 choices are capitalised in Pound, `Pluto` among them.
 
 ## Where he slipped
 
@@ -164,7 +164,7 @@ A slip is placed back in Pound by its line's whole spine sequence and not by the
 
 ## Rule 8, what he prints beside a mark
 
-Rule 5 settles **109** of the 1040 spans by itself: it forbids every word lying between the two marks and the gap has to be bare. Of the **931** where he had any choice he decorated **459**, which is about half. This document said one span in six for a long time. That figure came from `trace.printed_wings`, which read each line on its own and so dropped every line's trailing words, and which counted capitalised tokens as marks when four of his tokens carry two, so that from mark 757 onward every wing was read off a later mark's span.
+Rule 5 settles **109** of the 1040 spans by itself: it forbids every word lying between the two marks and the gap has to be bare. Of the **931** where he had any choice he decorated **460**, which is about half. This document said one span in six for a long time. That figure came from `trace.printed_wings`, which read each line on its own and so dropped every line's trailing words, and which counted capitalised tokens as marks when four of his tokens carry two, so that from mark 757 onward every wing was read off a later mark's span.
 
 A wing is short. The median is **1** word, the longest he wrote is **6**, and one rate fits the lengths at chi-square 5.9 on 3 degrees of freedom, where this project carried two.
 
@@ -244,7 +244,7 @@ Past printed page 152 the only text is the djvu reading, and it is poor. Three t
 
 **What the page says.** Where both readings failed the same way, neither of the first two can help and the page itself settles it. Those are recorded word for word, with the printed page they were read from. The last of them was `3⅓rd on necessities` on page 301, which this reading breaks into `3` and `Jrd`, and `shih² ch'ên²` on page 565, where Pound sets two Chinese characters beside their romanisations and the scan takes the characters for `1$` and `tt` and the superscript tone numbers for asterisks.
 
-Together these take the unreadable words past page 152 from **3,147** in 110,023 to **1,185** in 112,033. **212** of what remains is shaped like the Greek rubble, a word carrying more than one capital inside it. Pound's Greek is being typed back off the scanned page run by run, into `reference/cantos_greek.tsv`, which is outside version control because these pages are past 152; the text holds **263** words of real Greek so far against the 9 it had, and restored Greek no longer counts as unreadable because the page vouches for it.
+Together these take the unreadable words past page 152 from **3,147** in 110,023 to **1,157** in 112,033. **196** of what remains is shaped like the Greek rubble, a word carrying more than one capital inside it. Pound's Greek is being typed back off the scanned page run by run, into `reference/cantos_greek.tsv`, which is outside version control because these pages are past 152; the text holds **299** words of real Greek so far against the 9 it had, and restored Greek no longer counts as unreadable because the page vouches for it.
 
 ## Syllables
 
