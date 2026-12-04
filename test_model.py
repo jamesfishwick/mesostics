@@ -53,7 +53,7 @@ def test_he_never_takes_a_word_he_just_declined():
     copy if he passed the first, so the set selects for words he passes.
     """
     reached, taken, naive, careful = model.second_copies()
-    assert (reached, taken) == (251, 0)
+    assert (reached, taken) == (252, 0)
     assert naive > 100, "scored at the letter's rate it looks overwhelming"
     assert careful < 6, (
         "scored at each word's own rate it is a handful: "
@@ -63,7 +63,7 @@ def test_he_never_takes_a_word_he_just_declined():
 def test_he_prefers_a_word_he_has_not_marked():
     """Novelty counts even where rule 4 does not forbid the repeat."""
     (new_offered, new_taken), (old_offered, old_taken) = model.novelty()
-    assert (new_offered, new_taken) == (2557, 904)
+    assert (new_offered, new_taken) == (2563, 904)
     assert (old_offered, old_taken) == (284, 65)
     assert new_taken / new_offered > 1.4 * (old_taken / old_offered)
 

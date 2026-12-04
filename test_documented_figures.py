@@ -234,7 +234,7 @@ class TestCageFigures:
         import model
 
         reached, taken, naive, careful = model.second_copies()
-        assert (reached, taken) == (251, 0)
+        assert (reached, taken) == (252, 0)
         assert naive > 100 and careful < 6
         assert_claimed(f"**{reached}**", "second copies of a declined word",
                        "FINDINGS.md")
@@ -300,7 +300,7 @@ class TestCageFigures:
         everything, ordinary, n = model.drift()
         assert everything < -4 and -2 < ordinary, (
             f"all spans z={everything:.2f}, ordinary-word spans z={ordinary:.2f}")
-        assert n == 601
+        assert n == 600
 
     def test_the_greek_is_coming_back(self):
         """Typed off the page, so the count is the progress of that work."""
@@ -319,7 +319,7 @@ class TestCageFigures:
             if cage.bare(word) and cage.bare(word) not in known
             and not cage._is_greek(word)
             and sum(1 for c in word if c.isalpha() and c.isupper()) > 1)
-        assert greek >= 159, f"Greek has gone backwards: {greek}"
+        assert greek >= 263, f"Greek has gone backwards: {greek}"
         assert_claimed(f"**{greek}**", "words of real Greek", "FINDINGS.md")
         assert_claimed(f"**{rubble}**", "rubble still shaped like Greek",
                        "FINDINGS.md")
@@ -342,7 +342,7 @@ class TestCageFigures:
         was, before = analysis.unreadable(
             cage.pound(analysis.corpus_words(analysis.PP3_152)))
         assert (was, before) == (3147, 110023)
-        assert (bad, total) == (1249, 112024)
+        assert (bad, total) == (1185, 112033)
         assert_claimed(f"**{was:,}** in {before:,}", "unreadable words before",
                        "FINDINGS.md")
         assert_claimed(f"**{bad:,}** in {total:,}", "unreadable words after",
